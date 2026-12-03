@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:set_enchantments",
+  "enchantments": {
+    "minecraft:fortune": 0,
+    "minecraft:silk_touch": 1
+  }
+}

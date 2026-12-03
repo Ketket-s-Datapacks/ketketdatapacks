@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:set_components",
+  "components": {
+    "minecraft:consumable": {
+      "consume_seconds": 1000000.0
+    },
+    "minecraft:lore": ["Switchable Enchantment"]
+  }
+}

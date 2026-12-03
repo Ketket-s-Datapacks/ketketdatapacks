@@ -29,7 +29,7 @@ These finished datapacks are part of the GitHub release structure.
 | Mobs Can Sit on Cushions | `Mobs Can Sit on Cushions` | [datapack-mobs-sit-cushions](https://github.com/Ketket-s-Datapacks/datapack-mobs-sit-cushions) | Pending |
 | Player Shops | `Player Shops` | [datapack-player-shops](https://github.com/Ketket-s-Datapacks/datapack-player-shops) | [ketkets-player-shops](https://modrinth.com/datapack/ketkets-player-shops) |
 | Quick Shulker Boxes | `Quick Shulker Boxes` | [datapack-quick-shulker-boxes](https://github.com/Ketket-s-Datapacks/datapack-quick-shulker-boxes) | [ketkets-quick-shulker-boxes](https://modrinth.com/datapack/ketkets-quick-shulker-boxes) |
-| SilkFortune Switch | Available in its own repository | [datapack-silk-fortune-switch](https://github.com/Ketket-s-Datapacks/datapack-silk-fortune-switch) | [ketkets-silk-fortune-switch](https://modrinth.com/datapack/ketkets-silk-fortune-switch) |
+| SilkFortune Switch | `SilkFortune Switch` | [datapack-silk-fortune-switch](https://github.com/Ketket-s-Datapacks/datapack-silk-fortune-switch) | [ketkets-silk-fortune-switch](https://modrinth.com/datapack/ketkets-silk-fortune-switch) |
 | Stackraft | `Stackraft` | [datapack-stackraft](https://github.com/Ketket-s-Datapacks/datapack-stackraft) | [ketkets-stackraft](https://modrinth.com/datapack/ketkets-stackraft) |
 | TotemRefill | `TotemRefill` | [datapack-totem-refill](https://github.com/Ketket-s-Datapacks/datapack-totem-refill) | [ketkets-totem-refill](https://modrinth.com/datapack/ketkets-totem-refill) |
 | Wolf Backpack | `Wolf Pack` | [datapack-wolf-backpack](https://github.com/Ketket-s-Datapacks/datapack-wolf-backpack) | [wolf-backpack](https://modrinth.com/project/wolf-backpack) |
