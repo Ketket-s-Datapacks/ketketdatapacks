@@ -9,9 +9,12 @@
         "#": ["minecraft:potato"]
     },
     "result": {
-        "id": "minecraft:player_head",
+        "id": "minecraft:structure_block",
         "count": 1,
         "components": {
+          "minecraft:item_model": "minecraft:player_head",
+          "minecraft:rarity": "uncommon",
+          "minecraft:max_stack_size": 64,
           "minecraft:profile": {
               "id": [
                 -84685895,-1383251578,-1667352216,1863931608

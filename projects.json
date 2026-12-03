@@ -22,6 +22,13 @@
       "curseforge_project_id": 1413781
     },
     {
+      "name": "Crops Drop Experience",
+      "source_folder": "Crops Drop Experience",
+      "target_repository": "datapack-crops-drop-xp",
+      "namespace": "crops_drop_experience",
+      "modrinth_slug": "crops-drop-experience"
+    },
+    {
       "name": "Custom NPC",
       "source_folder": "Custom NPC",
       "target_repository": "datapack-mannequins",
@@ -56,6 +63,13 @@
       "target_repository": "datapack-graves",
       "namespace": "grave_ketket",
       "modrinth_slug": "ketkets-graves"
+    },
+    {
+      "name": "Mobs Can Sit on Cushions",
+      "source_folder": "Mobs Can Sit on Cushions",
+      "target_repository": "datapack-mobs-sit-cushions",
+      "namespace": "mob_cushions",
+      "modrinth_slug": "mobs-on-cushions"
     },
     {
       "name": "Player Shops",

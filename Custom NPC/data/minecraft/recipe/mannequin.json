@@ -15,6 +15,7 @@
         "count": 1,
     "components": {
       "minecraft:item_name": "Mannequin Spawn Egg",
+      "minecraft:item_model": "minecraft:player_head",
       "minecraft:custom_data": {"ket.npc":1},
         "entity_data": {
             "id": "cod",

@@ -25,7 +25,8 @@
           ],
           "DeathLootTable": "minecraft:empty",
           "DeathLootTableSeed": 0
-        }
+        },
+        "minecraft:item_model": "minecraft:player_head"
       },
       "type": "set_components"
     }

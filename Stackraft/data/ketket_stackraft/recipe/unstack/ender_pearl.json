@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:chain_command_block"
+  ],
+  "result": {
+    "id": "minecraft:ender_pearl",
+    "count": 9
+  },
+  "show_notification": false
+}

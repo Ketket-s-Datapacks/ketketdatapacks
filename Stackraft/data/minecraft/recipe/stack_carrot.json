@@ -9,9 +9,12 @@
         "#": ["minecraft:carrot"]
     },
     "result": {
-        "id": "minecraft:player_head",
+        "id": "minecraft:command_block",
         "count": 1,
         "components": {
+          "minecraft:item_model": "minecraft:player_head",
+          "minecraft:rarity": "uncommon",
+          "minecraft:max_stack_size": 64,
           "minecraft:profile": {
               "id": [
                 -319110374,-1443871767,-1539027072,935922312

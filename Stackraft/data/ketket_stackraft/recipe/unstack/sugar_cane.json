@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:structure_void"
+  ],
+  "result": {
+    "id": "minecraft:sugar_cane",
+    "count": 9
+  },
+  "show_notification": false
+}

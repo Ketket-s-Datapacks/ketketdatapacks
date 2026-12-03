@@ -4,10 +4,37 @@
     {
       "name": {
         "text": "Display Case",
+        "color": "yellow",
         "italic": false
       },
       "entity": "this",
       "type": "set_name"
+    },
+    {
+      "type": "set_components",
+      "components": {
+        "minecraft:item_model": "minecraft:player_head",
+        "minecraft:profile": {
+          "id": [
+            1769553310,
+            -1031577850,
+            -1121955956,
+            182693971
+          ],
+          "properties": [
+            {
+              "name": "textures",
+              "value": "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmM5ZmRlYjBlMTJiN2MzMWY4YzRjMDYxM2RmNTEwNjdiYjNkMDAxMTVkMjA3MjMzMjkyOTA0Mzk1NThjYThjYiJ9fX0="
+            }
+          ]
+        },
+        "minecraft:entity_data": {
+          "id": "minecraft:item_frame",
+          "Tags": [
+            "dc.frame_pending"
+          ]
+        }
+      }
     },
     {
       "tag": "{ket.dc:1b}",

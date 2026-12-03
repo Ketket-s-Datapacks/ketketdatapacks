@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:debug_stick"
+  ],
+  "result": {
+    "id": "minecraft:gunpowder",
+    "count": 9
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "mob_cushions:adv_main",
+  "display": {
+    "icon": {
+      "id": "minecraft:cyan_cushion"
+    },
+    "title": "Reserved Seating",
+    "description": "Enable Mob Sit on a cushion for the first time.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enable_mob_sit": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

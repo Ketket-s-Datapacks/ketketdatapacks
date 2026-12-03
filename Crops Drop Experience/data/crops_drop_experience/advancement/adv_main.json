@@ -1,0 +1,18 @@
+{
+  "parent": "ketkets:main",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": "Crops Drop Experience",
+    "description": "Advancements of Crops Drop Experience.",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "location": {
+      "trigger": "minecraft:location"
+    }
+  }
+}

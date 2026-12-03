@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "minecraft:slots": {
+      "contents": {
+        "items": "minecraft:paper",
+        "predicates": {
+          "minecraft:custom_data": "{crops_drop_experience:{placeholder:1b}}"
+        }
+      }
+    }
+  }
+}

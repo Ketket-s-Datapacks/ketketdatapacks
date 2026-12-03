@@ -1,6 +1,4 @@
-execute as @e[type=glow_item_frame,nbt={data:{ket.dc:1b}},nbt=!{Facing:1b}] at @s run function ketket_dc:fixer
-execute as @e[type=glow_item_frame,nbt={data:{ket.dc:1b},Facing:1b}] at @s run function ketket_dc:place
-
+function ketket_dc:place/quarantine
 
 execute as @e[tag=ket.dc,type=interaction,nbt={attack:{}}] at @s positioned ~ ~0.369 ~ run function ketket_dc:click/left
 

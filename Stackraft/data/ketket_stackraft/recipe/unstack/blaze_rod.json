@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:repeating_command_block"
+  ],
+  "result": {
+    "id": "minecraft:blaze_rod",
+    "count": 9
+  },
+  "show_notification": false
+}

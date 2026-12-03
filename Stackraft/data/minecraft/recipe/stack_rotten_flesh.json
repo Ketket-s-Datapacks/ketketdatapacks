@@ -9,9 +9,12 @@
         "#": ["minecraft:rotten_flesh"]
     },
     "result": {
-        "id": "minecraft:player_head",
+        "id": "minecraft:jigsaw",
         "count": 1,
         "components": {
+          "minecraft:item_model": "minecraft:player_head",
+          "minecraft:rarity": "uncommon",
+          "minecraft:max_stack_size": 64,
           "minecraft:profile": {
               "id": [
                 -475582103,547178088,-1374648582,2044279915

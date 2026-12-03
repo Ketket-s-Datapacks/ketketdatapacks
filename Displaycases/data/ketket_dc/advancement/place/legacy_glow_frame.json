@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:any_of",
+          "terms": [
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:glow_item_frame",
+                "predicates": {
+                  "minecraft:custom_data": "{ket.dc:1b}"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:glow_item_frame",
+                "predicates": {
+                  "minecraft:custom_data": "{ket.dc:1}"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "ketket_dc:place/use_legacy"
+  }
+}

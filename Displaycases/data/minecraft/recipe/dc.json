@@ -10,12 +10,27 @@
         "G": "minecraft:glass"
     },
     "result": {
-        "id": "minecraft:glow_item_frame",
+        "id": "minecraft:item_frame",
         "count": 1,
         "components": {
-            "minecraft:custom_name": {"text": "Display Case", "italic": false},
-            "minecraft:custom_data": {"ket.dc":1}
-
+            "minecraft:custom_name": {"text": "Display Case", "color": "yellow", "italic": false},
+            "minecraft:custom_data": "{ket.dc:1b}",
+            "minecraft:item_model": "minecraft:player_head",
+            "minecraft:profile": {
+              "id": [
+                1769553310,
+                -1031577850,
+                -1121955956,
+                182693971
+              ],
+              "properties": [
+                {
+                  "name": "textures",
+                  "value": "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmM5ZmRlYjBlMTJiN2MzMWY4YzRjMDYxM2RmNTEwNjdiYjNkMDAxMTVkMjA3MjMzMjkyOTA0Mzk1NThjYThjYiJ9fX0="
+                }
+              ]
+            },
+            "minecraft:entity_data": {"id": "minecraft:item_frame", "Tags": ["dc.frame_pending"]}
         }
 
     }

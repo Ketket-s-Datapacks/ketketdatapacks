@@ -37,20 +37,21 @@ Aşağıdaki yollar, aksi belirtilmedikçe `data/ketket_furnitures/` altındadı
 
 ## Item ve görsel verisi
 
-Bir envanter mobilyası çoğunlukla `minecraft:player_head` itemıdır. Loot ile görünüş/veri ataması ayrı dosyalardadır:
+Envanter mobilyası, vanilla player head modeli ve özel profili taşıyan bir `minecraft:item_frame` itemıdır. Loot ile görünüş/veri ataması ayrı dosyalardadır.
 
 | Sorumluluk | Örnek |
 |---|---|
 | Item üretimi ve modifier referansı | `loot_table/chairs/chair1/poplar.json` |
 | Ad, head profile, custom data | `item_modifier/chairs/chair1/poplar.json` |
-| Yerleştirme kimliği | `function/place/gettype.mcfunction` |
-| Ahşap algılama | `function/place/settype/checktype.mcfunction` |
+| Yerleştirme kimliği | `function/place/frame/resolve_model.mcfunction` |
+| Ahşap algılama | `function/place/frame/resolve_wood.mcfunction` |
 
 Mevcut 26.3 şeması:
 
 - Loot entry içindeki alan `modifier`; değeri örneğin `ketket_furnitures:chairs/chair1/poplar`.
 - Çok adımlı item modifier kökü `{"type":"minecraft:sequence","functions":[...]}` nesnesidir. Kökü doğrudan dizi yapma; işlem ayracı `type` alanıdır.
 - Modifier, `set_name`, `set_components` ve `set_custom_data` adımlarını kullanır. Yerleştirme itemının custom data örneği `{furniture:1b,chair1:1b,poplar:1b}`. Ahşabı genel bir `type` alanı sanma: burada tür bayrağı vardır; katalog kitabında ise makro için `{type:poplar}` kullanılır.
+- `set_components` içinde `minecraft:item_model` değerini `minecraft:player_head` yap. `minecraft:entity_data` içindeki `fc.frame_pending` tag’ı geçici frame’i işaretler. Minecraft, item’ın mevcut custom data’sını entity’nin `data` alanına aktarır.
 - Texture yolu `minecraft:profile.properties` listesindeki `{name:"textures",value:"..."}` girdisidir. `value` metnini aynen kopyala; hash'i elle yeniden yazarak aktarma. Decode ederek eşleştirmeyi kontrol et, dosyadaki nihai değeri kullanıcı girdisiyle karşılaştır.
 - Yeni görsele uygun, kararlı bir profile UUID üret; signed dört integer biçimini mevcut örnekten izle. Aynı UUID'yi farklı görsellere kopyalama.
 - Envanter ikonu ile model içindeki player head parçaları ayrı görseller olabilir; kullanıcı eşleştirmesini koru.
@@ -80,15 +81,16 @@ Loot/modifier yollarının sonuna `/<tür>.json` gelir. Kullanıcının adların
 
 ## Yerleştirme, model ve koordinatlar
 
-Akış: `function/tick` → `placer` / `tickfunc/placedetector` → yön/ray kontrolleri → `tickfunc/markerfunc` → `tickfunc/sumframe` → `place/gettype` → modelin place dosyası.
+Akış, `frame_placement/use` advancement’ından `place/frame/use` ve `process` üzerinden modelin place dosyasına gider.
 
-- `sumframe` dosya adı tarihsel olarak kalmıştır; geçici yerleştirme entitysi `minecraft:marker`, tagı `sumfurniture` olur. Yeniden item frame kullanma.
-- Marker, yerleştirilen head bloğunun X/Z merkezindedir (`align xyz positioned ~0.5 ~ ~0.5`); Y değeri head bloğunun tabanıdır. Head metadata `block ~ ~ ~ components."minecraft:custom_data"` üzerinden okunur. Standart yerleştirmeye eski `~-1` kaymasını ekleme.
+- Geçici frame’in `block_pos` alanı eski model tabanına çevrilir. Model bağlamı X/Z hücre merkezi ve Y hücre tabanıdır. Model fonksiyonlarının `@s` bağlamına bu noktada doğrudan marker verilir.
+- Çoğu model oyuncunun yaw’ını kullanır. Duvar perdeleri frame yüzünün tersini alır. Mailbox gerçek dekoratif head bloğunu frame yüzünden veya zemin için oyuncunun dönüşünden kurar.
 - Yön tagları `north`, `south`, `east`, `west`. Verilen modelin ön yönünü bunlara eşleştir. Model pivotu farklıysa dönüşümü bir kez ve tutarlı uygula; hitbox, gerçek bloklar, oturma ve remover konumları aynı referanstan türesin.
 - Model geometrisi display `Pos`/summon konumu ile `transformation` birlikte değerlendirilerek bulunur. Görselin merkezi, interaction entitysi ve fiziksel blok aynı Y'de olmak zorunda değildir.
 - Yerleştirmeye bir koordinat tablosuyla başla: marker tabanı, her kök display, interaction, fiziksel bloklar, oturma noktası, checker'ın hedef bloğu ve remover başlangıcı. `block` komutlarının ondalıklı koordinatları aşağı yuvarladığını, negatif Y'de de aynı kuralın geçerli olduğunu hesaba kat.
-- Ahşap modelin değişecek parçaları `justspawn` ve uygun malzeme rolünü alır. `place/settype/findtype`, türü okur/uygular, `justspawn` taglarını temizler, head bloğunu siler ve geçici marker'ı kaldırır. Bu fonksiyon çağrıldıktan sonra marker'ı tekrar seçmeye veya head verisini okumaya ihtiyaç bırakma.
-- Head bloğunu chest/cauldron/light gibi bir blokla değiştiren özel modellerde sıralamayı ayrıca kur. `findtype` özel blok kurulumunu yanlışlıkla silmemeli. Modelde kullanılan bütün parçaların cleanup yolu olmalı.
+- Ahşap modelin değişecek parçaları `justspawn` ve uygun malzeme rolünü alır. `place/settype/findtype`, frame bağlamında `place/frame/material` yolunu kullanır. Bu yol mevcut ahşap fonksiyonunu çalıştırır ve o yerleştirmedeki `justspawn` işaretlerini temizler. Eski head yolunda fiziksel geçici head temizliği sürer.
+- Yeni bir model eklerken `resolve_model` içindeki fonksiyon ve loot eşlemesini de ekle. Ahşap varyantında loot’un son segmenti ahşap bayrağına karşılık gelir. Fiziksel blok yerleştiren modeller için gerekli boşluğu `place/frame/create` aşamasında kontrol et. Modelin gerçekten kurulduğunu sınayan kontrolü ve sökme yolunu doğrula.
+- Eski player head mobilyaları sadece kullanıldığında eski detektörü çalıştırır. Oyuncu eski stack’i ana elinde tutup `/trigger fc.convert` ile adet ve görünen adı koruyarak güncelleyebilir.
 
 ## Tür değiştirme, soyma ve boyama
 

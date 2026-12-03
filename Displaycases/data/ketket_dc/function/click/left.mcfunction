@@ -1,7 +1,5 @@
-function ketket_dc:click/modifier/ondisplaymode
-execute if data entity @e[tag=item,type=item_display,sort=nearest,limit=1,distance=..1] item run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:knowledge_book",count:1},Tags:["dc.return"]}
-data modify entity @e[tag=dc.return,type=item,sort=nearest,limit=1] Item set from entity @e[tag=item,type=item_display,sort=nearest,limit=1,distance=..1] item
-tp @e[tag=dc.return,sort=nearest,limit=1] @s
+execute align xyz if entity @e[type=minecraft:item_display,tag=ket.dc,tag=item,dx=0,dy=0,dz=0] unless function ketket_dc:click/modifier/ondisplaymode run return 0
+execute align xyz if data entity @e[type=minecraft:item_display,tag=ket.dc,tag=item,dx=0,dy=0,dz=0,limit=1] item.id run function ketket_dc:click/modifier/return_item with entity @e[type=minecraft:item_display,tag=ket.dc,tag=item,dx=0,dy=0,dz=0,limit=1]
 
 setblock ~ ~ ~ air
 kill @e[tag=ket.dc,distance=..0.4]

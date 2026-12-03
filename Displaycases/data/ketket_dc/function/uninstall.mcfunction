@@ -1,3 +1,4 @@
+scoreboard objectives remove dc.frame_place
 scoreboard objectives remove dc.shift
 execute as @e[tag=ket.dc,type=interaction] at @s run function ketket_dc:click/left
 
