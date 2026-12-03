@@ -66,7 +66,7 @@ The workspace helper script used for this flow is kept locally and can publish t
 
 ## Files In This Portal Repo
 
-- `projects.json` contains the machine-readable mapping between folders, namespaces, repositories, and Modrinth slugs.
+- `projects.json` maps source folders to namespaces, repositories, Modrinth slugs, and release ZIP filename prefixes.
 - `docs/repo-creation-checklist.md` contains the baseline checklist for new datapack repositories.
 - `.media` links to the [shared media repository](https://github.com/Ketket-s-Datapacks/.media). Run `git submodule update --init .media` after cloning to check out the assets.
 
