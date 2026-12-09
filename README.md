@@ -56,17 +56,15 @@ Shared rules:
 
 ## Release Flow
 
-Current release flow is simple:
+1. Build the datapack ZIP in `upload/<minecraft-version>/` and prepare its release notes.
+2. Preview the release with the local helper using `-DryRun`.
+3. Run the helper without destination skips to send the same ZIP and notes to CurseForge, Modrinth, and the matching GitHub release.
 
-1. Build the datapack zip locally.
-2. Upload to Modrinth.
-3. Upload the same zip to the matching GitHub repository release.
-
-The workspace helper script used for this flow is kept locally and can publish to both destinations in one run.
+For a new datapack, create its project pages and GitHub repository first. Register the CurseForge project ID, Modrinth slug, GitHub repository, and release ZIP prefix in `projects.json`.
 
 ## Files In This Portal Repo
 
-- `projects.json` maps source folders to namespaces, repositories, Modrinth slugs, and release ZIP filename prefixes.
+- `projects.json` maps source folders to namespaces, GitHub repositories, Modrinth slugs, CurseForge project IDs, and release ZIP filename prefixes.
 - `docs/repo-creation-checklist.md` contains the baseline checklist for new datapack repositories.
 - `.media` links to the [shared media repository](https://github.com/Ketket-s-Datapacks/.media). Run `git submodule update --init .media` after cloning to check out the assets.
 

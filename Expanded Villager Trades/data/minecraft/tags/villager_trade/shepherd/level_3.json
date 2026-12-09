@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:shepherd/3/sell_white_cushion",
+    "expanded_villager_trades:shepherd/3/sell_orange_cushion",
+    "expanded_villager_trades:shepherd/3/sell_magenta_cushion",
+    "expanded_villager_trades:shepherd/3/sell_light_blue_cushion",
+    "expanded_villager_trades:shepherd/3/sell_yellow_cushion",
+    "expanded_villager_trades:shepherd/3/sell_lime_cushion",
+    "expanded_villager_trades:shepherd/3/sell_pink_cushion",
+    "expanded_villager_trades:shepherd/3/sell_gray_cushion",
+    "expanded_villager_trades:shepherd/3/sell_light_gray_cushion",
+    "expanded_villager_trades:shepherd/3/sell_cyan_cushion",
+    "expanded_villager_trades:shepherd/3/sell_purple_cushion",
+    "expanded_villager_trades:shepherd/3/sell_blue_cushion",
+    "expanded_villager_trades:shepherd/3/sell_brown_cushion",
+    "expanded_villager_trades:shepherd/3/sell_green_cushion",
+    "expanded_villager_trades:shepherd/3/sell_red_cushion",
+    "expanded_villager_trades:shepherd/3/sell_black_cushion"
+  ]
+}

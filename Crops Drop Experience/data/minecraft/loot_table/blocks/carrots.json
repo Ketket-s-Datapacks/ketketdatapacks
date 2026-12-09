@@ -46,11 +46,27 @@
     },
     {
       "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "minecraft:carrots",
-        "state": {
-          "age": "7"
-        }
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "minecraft:carrots",
+            "state": {
+              "age": "7"
+            }
+          },
+          {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:type_specific/player": {
+                "gamemode": [
+                  "survival"
+                ]
+              }
+            }
+          }
+        ]
       },
       "entries": [
         {

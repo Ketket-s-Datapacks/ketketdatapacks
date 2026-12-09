@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:toolsmith/3/buy_amethyst_shard",
+    "expanded_villager_trades:toolsmith/3/sell_spyglass"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:armorer/3/sell_iron_horse_armor",
+    "expanded_villager_trades:armorer/3/sell_copper_horse_armor"
+  ]
+}

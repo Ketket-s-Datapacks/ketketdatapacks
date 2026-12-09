@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:fisherman/1/buy_kelp",
+    "expanded_villager_trades:fisherman/1/sell_salmon_bucket"
+  ]
+}

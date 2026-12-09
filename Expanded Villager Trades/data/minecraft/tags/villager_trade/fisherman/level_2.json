@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:fisherman/2/buy_ink_sac",
+    "expanded_villager_trades:fisherman/2/sell_cooked_cod",
+    "expanded_villager_trades:fisherman/2/sell_cooked_salmon"
+  ]
+}

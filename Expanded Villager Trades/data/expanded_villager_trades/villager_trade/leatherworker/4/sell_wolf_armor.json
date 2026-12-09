@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "gives": {
+    "id": "minecraft:wolf_armor"
+  },
+  "max_uses": 6,
+  "xp": 15,
+  "reputation_discount": 0.2
+}

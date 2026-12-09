@@ -1,35 +1,37 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "#B#",
-        "BAB",
-        "#B#"
-    ],
-    "key": {
-        "#": "minecraft:rotten_flesh",
-        "B": "minecraft:bone",
-        "A": "minecraft:armor_stand"
-    },
-    "result": {
-        "id": "minecraft:cod_spawn_egg",
-        "count": 1,
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#B#",
+    "BAB",
+    "#B#"
+  ],
+  "key": {
+    "#": "minecraft:rotten_flesh",
+    "B": "minecraft:bone",
+    "A": "minecraft:armor_stand"
+  },
+  "result": {
+    "id": "minecraft:cod_spawn_egg",
+    "count": 1,
     "components": {
-      "minecraft:item_name": "Mannequin Spawn Egg",
       "minecraft:item_model": "minecraft:player_head",
-      "minecraft:custom_data": {"ket.npc":1},
-        "entity_data": {
-            "id": "cod",
-            "Tags": [
-            "ket.npc"
-          ],
-          "DeathLootTable": "minecraft:empty",
-            "Silent": true,
-            "Invulnerable": true,
-            "NoAI": true,
-            "DeathLootTableSeed": 0          
-        }
-
+      "minecraft:custom_data": "{ket.npc:1b}",
+      "minecraft:custom_name": {
+        "text": "Mannequin Spawn Egg",
+        "italic": false
+      },
+      "minecraft:entity_data": {
+        "id": "minecraft:cod",
+        "Silent": true,
+        "Invulnerable": true,
+        "NoAI": true,
+        "Tags": [
+          "ket.npc"
+        ],
+        "DeathLootTable": "minecraft:empty",
+        "DeathLootTableSeed": 0
+      }
     }
   },
-    "show_notification": false
+  "show_notification": false
 }

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:cartographer/3/sell_pillager_outpost_map",
+    "expanded_villager_trades:cartographer/3/sell_trail_ruins_map"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:cleric/3/buy_slime_ball",
+    "expanded_villager_trades:cleric/3/sell_fermented_spider_eye"
+  ]
+}

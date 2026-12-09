@@ -12,7 +12,8 @@
       "release_zip_prefix": "bcauldron",
       "target_repository": "datapack-better-cauldrons",
       "namespace": "ketket_bcauldron",
-      "modrinth_slug": "ketkets-better-cauldrons"
+      "modrinth_slug": "ketkets-better-cauldrons",
+      "curseforge_project_id": 1849369
     },
     {
       "name": "Better Hanging Signs",
@@ -29,7 +30,8 @@
       "release_zip_prefix": "crops-drop-experience",
       "target_repository": "datapack-crops-drop-xp",
       "namespace": "crops_drop_experience",
-      "modrinth_slug": "crops-drop-experience"
+      "modrinth_slug": "crops-drop-experience",
+      "curseforge_project_id": 1849397
     },
     {
       "name": "Custom NPC",
@@ -37,7 +39,8 @@
       "release_zip_prefix": "mannequins",
       "target_repository": "datapack-mannequins",
       "namespace": "ketket_npc",
-      "modrinth_slug": "ketkets-mannequins"
+      "modrinth_slug": "ketkets-mannequins",
+      "curseforge_project_id": 1849349
     },
     {
       "name": "Displaycases",
@@ -45,7 +48,8 @@
       "release_zip_prefix": "displaycases",
       "target_repository": "datapack-display-cases",
       "namespace": "ketket_dc",
-      "modrinth_slug": "ketkets-displaycases"
+      "modrinth_slug": "ketkets-displaycases",
+      "curseforge_project_id": 1849328
     },
     {
       "name": "EasyCoords",
@@ -53,7 +57,17 @@
       "release_zip_prefix": "easycoords",
       "target_repository": "datapack-easy-coords",
       "namespace": "ketket_navigator",
-      "modrinth_slug": "ketkets-easycoords"
+      "modrinth_slug": "ketkets-easycoords",
+      "curseforge_project_id": 1849333
+    },
+    {
+      "name": "Expanded Villager Trades",
+      "source_folder": "Expanded Villager Trades",
+      "release_zip_prefix": "expanded-villager-trades",
+      "target_repository": "datapack-expanded-villager-trades",
+      "namespace": "expanded_villager_trades",
+      "modrinth_slug": "expanded-villager-trades",
+      "curseforge_project_id": 1856076
     },
     {
       "name": "FurniCraft",
@@ -70,7 +84,8 @@
       "release_zip_prefix": "graves",
       "target_repository": "datapack-graves",
       "namespace": "grave_ketket",
-      "modrinth_slug": "ketkets-graves"
+      "modrinth_slug": "ketkets-graves",
+      "curseforge_project_id": 1849294
     },
     {
       "name": "Mobs Can Sit on Cushions",
@@ -78,7 +93,8 @@
       "release_zip_prefix": "mobs-on-cushions",
       "target_repository": "datapack-mobs-sit-cushions",
       "namespace": "mob_cushions",
-      "modrinth_slug": "mobs-on-cushions"
+      "modrinth_slug": "mobs-on-cushions",
+      "curseforge_project_id": 1849389
     },
     {
       "name": "Player Shops",
@@ -104,7 +120,8 @@
       "release_zip_prefix": "silkfortuneswitch",
       "target_repository": "datapack-silk-fortune-switch",
       "namespace": "sfswitch",
-      "modrinth_slug": "ketkets-silk-fortune-switch"
+      "modrinth_slug": "ketkets-silk-fortune-switch",
+      "curseforge_project_id": 1849373
     },
     {
       "name": "Stackraft",
@@ -112,7 +129,8 @@
       "release_zip_prefix": "stackraft",
       "target_repository": "datapack-stackraft",
       "namespace": "ketket_stackraft",
-      "modrinth_slug": "ketkets-stackraft"
+      "modrinth_slug": "ketkets-stackraft",
+      "curseforge_project_id": 1849352
     },
     {
       "name": "TotemRefill",
@@ -120,7 +138,8 @@
       "release_zip_prefix": "undyingrefill",
       "target_repository": "datapack-totem-refill",
       "namespace": "ketket_undyingrefill",
-      "modrinth_slug": "ketkets-totem-refill"
+      "modrinth_slug": "ketkets-totem-refill",
+      "curseforge_project_id": 1849338
     },
     {
       "name": "Wolf Backpack",
@@ -128,7 +147,8 @@
       "release_zip_prefix": "wolf-backpack",
       "target_repository": "datapack-wolf-backpack",
       "namespace": "wolf_pack",
-      "modrinth_slug": "wolf-backpack"
+      "modrinth_slug": "wolf-backpack",
+      "curseforge_project_id": 1849383
     }
   ]
 }

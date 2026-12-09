@@ -1,0 +1,19 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:firework_rocket",
+    "count": 3,
+    "components": {
+      "minecraft:fireworks": {
+        "flight_duration": 1,
+        "explosions": []
+      }
+    }
+  },
+  "max_uses": 12,
+  "xp": 15,
+  "reputation_discount": 0.05
+}

@@ -1,4 +1,4 @@
-tellraw @a ["","[",{"text":"Wolf Backpack v1.0","color":"gold"},"] ",{"text":"Datapack has been reloaded. Check if there is a new version available. ","color":"green"},{"text":"Modrinth","underlined":true,"color":"white",click_event:{"action":"open_url","url":"https://modrinth.com/project/wolf-backpack"}}]
+tellraw @a ["","[",{"text":"Wolf Backpack v1.1","color":"gold"},"] ",{"text":"Datapack has been reloaded. Check if there is a new version available. ","color":"green"},{"text":"Modrinth","underlined":true,"color":"white",click_event:{"action":"open_url","url":"https://modrinth.com/project/wolf-backpack"}}]
 scoreboard objectives remove wolf_pack.drop
 scoreboard objectives remove wolf_pack.window
 scoreboard objectives add wolf_pack.click dummy

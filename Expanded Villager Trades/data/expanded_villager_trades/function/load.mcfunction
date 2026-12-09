@@ -1,0 +1,1 @@
+tellraw @a ["","[",{"text":"Expanded Villager Trades v1.0.1","color":"gold"},"] ",{"text":"Datapack has been reloaded. Check if there is a new version available. ","color":"green"},{"text":"Modrinth","underlined":true,"color":"white","click_event":{"action":"open_url","url":"https://modrinth.com/project/expanded-villager-trades"}}]

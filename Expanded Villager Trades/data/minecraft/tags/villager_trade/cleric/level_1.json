@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:cleric/1/buy_bone",
+    "expanded_villager_trades:cleric/1/buy_spider_eye"
+  ]
+}

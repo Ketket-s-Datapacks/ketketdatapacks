@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:mason/3/buy_cobbled_deepslate",
+    "expanded_villager_trades:mason/3/buy_tuff",
+    "expanded_villager_trades:mason/3/buy_calcite",
+    "expanded_villager_trades:mason/3/sell_calcite",
+    "expanded_villager_trades:mason/3/sell_smooth_basalt",
+    "expanded_villager_trades:mason/3/sell_polished_tuff",
+    "expanded_villager_trades:mason/3/sell_polished_deepslate"
+  ]
+}

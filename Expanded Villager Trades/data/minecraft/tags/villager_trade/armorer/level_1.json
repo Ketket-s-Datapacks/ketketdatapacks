@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:armorer/1/sell_copper_helmet",
+    "expanded_villager_trades:armorer/1/sell_copper_chestplate",
+    "expanded_villager_trades:armorer/1/sell_copper_leggings",
+    "expanded_villager_trades:armorer/1/sell_copper_boots"
+  ]
+}

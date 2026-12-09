@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:toolsmith/1/sell_copper_pickaxe",
+    "expanded_villager_trades:common_smith/1/sell_copper_axe",
+    "expanded_villager_trades:toolsmith/1/sell_copper_shovel",
+    "expanded_villager_trades:toolsmith/1/sell_copper_hoe"
+  ]
+}

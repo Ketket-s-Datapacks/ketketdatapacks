@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:fisherman/3/sell_tropical_fish_bucket",
+    "expanded_villager_trades:fisherman/3/sell_pufferfish_bucket"
+  ]
+}

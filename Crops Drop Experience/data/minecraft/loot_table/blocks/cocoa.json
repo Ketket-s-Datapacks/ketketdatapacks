@@ -28,11 +28,27 @@
     },
     {
       "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "minecraft:cocoa",
-        "state": {
-          "age": "2"
-        }
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "minecraft:cocoa",
+            "state": {
+              "age": "2"
+            }
+          },
+          {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:type_specific/player": {
+                "gamemode": [
+                  "survival"
+                ]
+              }
+            }
+          }
+        ]
       },
       "entries": [
         {

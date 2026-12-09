@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "gives": {
+    "id": "minecraft:copper_horse_armor"
+  },
+  "max_uses": 3,
+  "xp": 10,
+  "reputation_discount": 0.2
+}

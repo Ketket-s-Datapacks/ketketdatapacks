@@ -30,10 +30,13 @@ Scope for GitHub migration: finished datapacks listed in `projects.json`.
 
 ## Release Readiness
 
+- [ ] Modrinth and CurseForge project pages are created
+- [ ] `projects.json` maps the Modrinth slug, CurseForge project ID, GitHub repository, and release ZIP filename prefix
 - [ ] zip build test completed
-- [ ] dry-run upload completed
 - [ ] release notes prepared
 - [ ] changelog updated
+- [ ] dry run shows CurseForge, Modrinth, and GitHub destinations
+- [ ] release ZIP published to CurseForge, Modrinth, and GitHub
 
 ## Out-of-Scope Guard
 

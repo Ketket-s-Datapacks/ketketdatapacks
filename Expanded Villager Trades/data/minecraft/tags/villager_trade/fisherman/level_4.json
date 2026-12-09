@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:fisherman/4/buy_glow_ink_sac",
+    "expanded_villager_trades:fisherman/4/buy_prismarine_shard",
+    "expanded_villager_trades:fisherman/4/buy_prismarine_crystals"
+  ]
+}

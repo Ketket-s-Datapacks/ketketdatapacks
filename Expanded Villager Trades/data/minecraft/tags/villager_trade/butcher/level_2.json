@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:butcher/2/sell_cooked_beef",
+    "expanded_villager_trades:butcher/2/sell_cooked_mutton",
+    "expanded_villager_trades:butcher/2/sell_cooked_rabbit"
+  ]
+}

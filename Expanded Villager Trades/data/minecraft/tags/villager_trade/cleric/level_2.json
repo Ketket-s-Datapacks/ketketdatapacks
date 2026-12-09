@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:cleric/2/buy_gunpowder",
+    "expanded_villager_trades:cleric/2/sell_glass_bottle"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:weaponsmith/3/sell_iron_spear",
+    "expanded_villager_trades:weaponsmith/3/sell_copper_spear",
+    "expanded_villager_trades:weaponsmith/3/sell_shield"
+  ]
+}

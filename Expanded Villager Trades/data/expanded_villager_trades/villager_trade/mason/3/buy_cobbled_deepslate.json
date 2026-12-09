@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:cobbled_deepslate",
+    "count": 32
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 20,
+  "reputation_discount": 0.05
+}

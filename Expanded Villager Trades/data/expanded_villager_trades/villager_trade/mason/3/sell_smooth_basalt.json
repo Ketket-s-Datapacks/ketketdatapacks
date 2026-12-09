@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "minecraft:smooth_basalt",
+    "count": 4
+  },
+  "max_uses": 16,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:mason/2/sell_sand",
+    "expanded_villager_trades:mason/2/sell_red_sand",
+    "expanded_villager_trades:mason/2/sell_gravel",
+    "expanded_villager_trades:mason/2/sell_mud_bricks",
+    "expanded_villager_trades:mason/2/sell_terracotta"
+  ]
+}

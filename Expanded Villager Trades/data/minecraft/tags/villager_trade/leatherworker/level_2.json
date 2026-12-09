@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:leatherworker/2/buy_armadillo_scute",
+    "expanded_villager_trades:leatherworker/2/sell_lead"
+  ]
+}

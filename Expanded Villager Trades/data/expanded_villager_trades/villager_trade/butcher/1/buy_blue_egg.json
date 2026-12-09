@@ -1,0 +1,24 @@
+{
+  "wants": {
+    "id": "minecraft:blue_egg",
+    "count": 8
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 2,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:predicates": {
+        "minecraft:villager/variant": [
+          "minecraft:taiga",
+          "minecraft:snow"
+        ]
+      }
+    }
+  }
+}

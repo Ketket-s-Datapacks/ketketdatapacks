@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "expanded_villager_trades:butcher/1/buy_egg",
+    "expanded_villager_trades:butcher/1/buy_brown_egg",
+    "expanded_villager_trades:butcher/1/buy_blue_egg"
+  ]
+}
