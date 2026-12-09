@@ -10,3 +10,8 @@ execute as @e[tag=ket.dc,type=interaction] at @s unless block ~ ~ ~ oak_button p
 
 
 execute as @e[type=player,scores={dc.shift=1..}] at @s run scoreboard players set @s dc.shift 0
+
+execute as @a[scores={dc.convert=1..}] run function ketket_dc:legacy/convert
+scoreboard players enable @a dc.convert
+tag @a[tag=dc.legacy_notice,predicate=!ketket_dc:legacy/held_item] remove dc.legacy_notice
+execute as @a[tag=!dc.legacy_notice,predicate=ketket_dc:legacy/held_item] run function ketket_dc:legacy/notify
