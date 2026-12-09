@@ -1,154 +1,169 @@
 {
+  "schema_version": 1,
   "organization": "Ketket-s-Datapacks",
-  "organization_url": "https://github.com/Ketket-s-Datapacks",
-  "source_portal_repo": "ketketdatapacks",
-  "repository_name_pattern": "datapack-<slug>",
-  "migration_mode": "initial-import-no-history",
-  "shared_advancement_policy": "copy-inside-each-repository",
-  "projects": [
-    {
+  "repository_prefix": "datapack-",
+  "publish_defaults": {
+    "github": true
+  },
+  "mod_defaults": {
+    "loaders": [
+      "fabric",
+      "forge",
+      "quilt",
+      "neoforge"
+    ],
+    "modrinth": true
+  },
+  "projects": {
+    "better-cauldrons": {
       "name": "Better Cauldron",
-      "source_folder": "Better Cauldron",
-      "release_zip_prefix": "bcauldron",
-      "target_repository": "datapack-better-cauldrons",
       "namespace": "ketket_bcauldron",
-      "modrinth_slug": "ketkets-better-cauldrons",
-      "curseforge_project_id": 1849369
+      "artifact_prefix": "bcauldron",
+      "publish": {
+        "modrinth": "ALScsBGY",
+        "curseforge": 1849369
+      },
+      "mod": {
+        "curseforge": 1862390
+      }
     },
-    {
+    "better-hanging-signs": {
       "name": "Better Hanging Signs",
-      "source_folder": "Better Hanging Signs",
-      "release_zip_prefix": "hsings",
-      "target_repository": "datapack-better-hanging-signs",
       "namespace": "ketket_signs",
-      "modrinth_slug": "ketkets-better-hanging-signs",
-      "curseforge_project_id": 1413781
+      "artifact_prefix": "hsings",
+      "publish": {
+        "modrinth": "l6VVh2KR",
+        "curseforge": 1413781
+      },
+      "mod": {
+        "curseforge": 1862392
+      }
     },
-    {
+    "crops-drop-xp": {
       "name": "Crops Drop Experience",
-      "source_folder": "Crops Drop Experience",
-      "release_zip_prefix": "crops-drop-experience",
-      "target_repository": "datapack-crops-drop-xp",
       "namespace": "crops_drop_experience",
-      "modrinth_slug": "crops-drop-experience",
-      "curseforge_project_id": 1849397
+      "artifact_prefix": "crops-drop-experience",
+      "publish": {
+        "modrinth": "H0kWfQWJ",
+        "curseforge": 1849397
+      }
     },
-    {
+    "mannequins": {
       "name": "Custom NPC",
-      "source_folder": "Custom NPC",
-      "release_zip_prefix": "mannequins",
-      "target_repository": "datapack-mannequins",
       "namespace": "ketket_npc",
-      "modrinth_slug": "ketkets-mannequins",
-      "curseforge_project_id": 1849349
+      "publish": {
+        "modrinth": "IjlxeukO",
+        "curseforge": 1849349
+      }
     },
-    {
+    "display-cases": {
       "name": "Displaycases",
-      "source_folder": "Displaycases",
-      "release_zip_prefix": "displaycases",
-      "target_repository": "datapack-display-cases",
       "namespace": "ketket_dc",
-      "modrinth_slug": "ketkets-displaycases",
-      "curseforge_project_id": 1849328
+      "artifact_prefix": "displaycases",
+      "publish": {
+        "modrinth": "eZ8HdbsB",
+        "curseforge": 1849328
+      }
     },
-    {
+    "easy-coords": {
       "name": "EasyCoords",
-      "source_folder": "EasyCoords",
-      "release_zip_prefix": "easycoords",
-      "target_repository": "datapack-easy-coords",
       "namespace": "ketket_navigator",
-      "modrinth_slug": "ketkets-easycoords",
-      "curseforge_project_id": 1849333
+      "artifact_prefix": "easycoords",
+      "publish": {
+        "modrinth": "EFw0rm5u",
+        "curseforge": 1849333
+      }
     },
-    {
+    "expanded-villager-trades": {
       "name": "Expanded Villager Trades",
-      "source_folder": "Expanded Villager Trades",
-      "release_zip_prefix": "expanded-villager-trades",
-      "target_repository": "datapack-expanded-villager-trades",
       "namespace": "expanded_villager_trades",
-      "modrinth_slug": "expanded-villager-trades",
-      "curseforge_project_id": 1856076
+      "publish": {
+        "modrinth": "qs5JbV9g",
+        "curseforge": 1856076
+      },
+      "mod": {
+        "curseforge": 1862394
+      }
     },
-    {
+    "furnicraft": {
       "name": "FurniCraft",
-      "source_folder": "FurniCraft",
-      "release_zip_prefix": "furnicraft",
-      "target_repository": "datapack-furnicraft",
       "namespace": "ketket_furnitures",
-      "modrinth_slug": "ketkets-furnicraft",
-      "curseforge_project_id": 1290161
+      "publish": {
+        "modrinth": "7OgRKPcG",
+        "curseforge": 1290161
+      }
     },
-    {
+    "graves": {
       "name": "Graves",
-      "source_folder": "Graves",
-      "release_zip_prefix": "graves",
-      "target_repository": "datapack-graves",
       "namespace": "grave_ketket",
-      "modrinth_slug": "ketkets-graves",
-      "curseforge_project_id": 1849294
+      "publish": {
+        "modrinth": "bYcfmIoG",
+        "curseforge": 1849294
+      }
     },
-    {
+    "mobs-sit-cushions": {
       "name": "Mobs Can Sit on Cushions",
-      "source_folder": "Mobs Can Sit on Cushions",
-      "release_zip_prefix": "mobs-on-cushions",
-      "target_repository": "datapack-mobs-sit-cushions",
       "namespace": "mob_cushions",
-      "modrinth_slug": "mobs-on-cushions",
-      "curseforge_project_id": 1849389
+      "artifact_prefix": "mobs-on-cushions",
+      "publish": {
+        "modrinth": "Mt0NYKX2",
+        "curseforge": 1849389
+      }
     },
-    {
+    "player-shops": {
       "name": "Player Shops",
-      "source_folder": "Player Shops",
-      "release_zip_prefix": "playershops",
-      "target_repository": "datapack-player-shops",
       "namespace": "ketket_shops",
-      "modrinth_slug": "ketkets-player-shops",
-      "curseforge_project_id": 1294176
+      "artifact_prefix": "playershops",
+      "publish": {
+        "modrinth": "8MbhC0mp",
+        "curseforge": 1294176
+      }
     },
-    {
+    "quick-shulker-boxes": {
       "name": "Quick Shulker Boxes",
-      "source_folder": "Quick Shulker Boxes",
-      "release_zip_prefix": "qshulkerboxes",
-      "target_repository": "datapack-quick-shulker-boxes",
       "namespace": "ketket_shulkers",
-      "modrinth_slug": "ketkets-quick-shulker-boxes",
-      "curseforge_project_id": 1315785
+      "artifact_prefix": "qshulkerboxes",
+      "publish": {
+        "modrinth": "Xb1R3gX5",
+        "curseforge": 1315785
+      }
     },
-    {
+    "silk-fortune-switch": {
       "name": "SilkFortune Switch",
-      "source_folder": "SilkFortune Switch",
-      "release_zip_prefix": "silkfortuneswitch",
-      "target_repository": "datapack-silk-fortune-switch",
       "namespace": "sfswitch",
-      "modrinth_slug": "ketkets-silk-fortune-switch",
-      "curseforge_project_id": 1849373
+      "artifact_prefix": "silkfortuneswitch",
+      "publish": {
+        "modrinth": "3MFkAqn1",
+        "curseforge": 1849373
+      },
+      "mod": {
+        "curseforge": 1862401
+      }
     },
-    {
+    "stackraft": {
       "name": "Stackraft",
-      "source_folder": "Stackraft",
-      "release_zip_prefix": "stackraft",
-      "target_repository": "datapack-stackraft",
       "namespace": "ketket_stackraft",
-      "modrinth_slug": "ketkets-stackraft",
-      "curseforge_project_id": 1849352
+      "publish": {
+        "modrinth": "F0Oybff4",
+        "curseforge": 1849352
+      }
     },
-    {
+    "totem-refill": {
       "name": "TotemRefill",
-      "source_folder": "TotemRefill",
-      "release_zip_prefix": "undyingrefill",
-      "target_repository": "datapack-totem-refill",
       "namespace": "ketket_undyingrefill",
-      "modrinth_slug": "ketkets-totem-refill",
-      "curseforge_project_id": 1849338
+      "artifact_prefix": "undyingrefill",
+      "publish": {
+        "modrinth": "7kMZ5YJj",
+        "curseforge": 1849338
+      }
     },
-    {
+    "wolf-backpack": {
       "name": "Wolf Backpack",
-      "source_folder": "Wolf Pack",
-      "release_zip_prefix": "wolf-backpack",
-      "target_repository": "datapack-wolf-backpack",
       "namespace": "wolf_pack",
-      "modrinth_slug": "wolf-backpack",
-      "curseforge_project_id": 1849383
+      "publish": {
+        "modrinth": "dN5XgYFn",
+        "curseforge": 1849383
+      }
     }
-  ]
+  }
 }

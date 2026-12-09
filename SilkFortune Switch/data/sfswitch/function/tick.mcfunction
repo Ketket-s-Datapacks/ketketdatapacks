@@ -1,4 +1,0 @@
-execute as @e[type=player,advancements={sfswitch:clickdetect=true}] run function sfswitch:clearadv
-
-execute as @e[type=player,nbt={equipment:{offhand:{id:"minecraft:enchanted_book",components:{"minecraft:stored_enchantments":{"minecraft:fortune":3}}}}}] if items entity @s weapon.mainhand #sfswitch:switchable_tools if data entity @s SelectedItem.components.minecraft:enchantments.minecraft:silk_touch unless data entity @s SelectedItem.components."minecraft:lore" at @s run function sfswitch:makesfs
-execute as @e[type=player,nbt={equipment:{offhand:{id:"minecraft:enchanted_book",components:{"minecraft:stored_enchantments":{"minecraft:silk_touch":1}}}}}] if items entity @s weapon.mainhand #sfswitch:switchable_tools if data entity @s SelectedItem.components.minecraft:enchantments.minecraft:fortune unless data entity @s SelectedItem.components."minecraft:lore" at @s run function sfswitch:makesfs

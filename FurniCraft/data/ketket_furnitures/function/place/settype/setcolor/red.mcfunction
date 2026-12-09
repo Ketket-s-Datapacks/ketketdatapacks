@@ -1,3 +1,0 @@
-execute positioned ~ ~0.5 ~ as @e[tag=justspawn,type=block_display,tag=carpet] run function ketket_furnitures:internal/block_state/from_storage {storage:"colorholder",path:"color.black.carpet"}
-execute positioned ~ ~0.5 ~ as @e[tag=justspawn,type=block_display,tag=wool] run function ketket_furnitures:internal/block_state/from_storage {storage:"colorholder",path:"color.black.wool"}
-execute positioned ~ ~0.5 ~ as @e[tag=justspawn,type=block_display,tag=candle] run function ketket_furnitures:internal/block_state/from_storage {storage:"colorholder",path:"color.black.candle"}

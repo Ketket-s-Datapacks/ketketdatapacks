@@ -1,1 +1,0 @@
-tellraw @s ["","[",{"text":"Player Shop","color":"green"},"]",{"text":" Display Name : ","color":"gold"},{"nbt":"item.components.'minecraft:custom_data'.Product.components.'minecraft:custom_name'","entity":"@e[type=item_display,sort=nearest,limit=1,tag=shopdata]"}]
