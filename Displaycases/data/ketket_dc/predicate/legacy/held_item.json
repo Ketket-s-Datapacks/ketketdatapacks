@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:any_of",
+  "terms": [
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "equipment": {
+          "mainhand": {
+            "items": "minecraft:glow_item_frame",
+            "predicates": {
+              "minecraft:custom_data": "{ket.dc:1b}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "equipment": {
+          "mainhand": {
+            "items": "minecraft:glow_item_frame",
+            "predicates": {
+              "minecraft:custom_data": "{ket.dc:1}"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
