@@ -24,7 +24,13 @@
         "curseforge": 1849369
       },
       "mod": {
-        "curseforge": 1862390
+        "curseforge": 1862390,
+        "id": "ketkets_better_cauldrons",
+        "curseforge_slug": "better-cauldrons"
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "better-hanging-signs": {
@@ -36,7 +42,13 @@
         "curseforge": 1413781
       },
       "mod": {
-        "curseforge": 1862392
+        "curseforge": 1862392,
+        "id": "better_hangingsigns",
+        "curseforge_slug": "better-hanging-signs"
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "crops-drop-xp": {
@@ -54,6 +66,10 @@
       "publish": {
         "modrinth": "IjlxeukO",
         "curseforge": 1849349
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "display-cases": {
@@ -63,6 +79,10 @@
       "publish": {
         "modrinth": "eZ8HdbsB",
         "curseforge": 1849328
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "easy-coords": {
@@ -72,6 +92,10 @@
       "publish": {
         "modrinth": "EFw0rm5u",
         "curseforge": 1849333
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "expanded-villager-trades": {
@@ -82,7 +106,9 @@
         "curseforge": 1856076
       },
       "mod": {
-        "curseforge": 1862394
+        "curseforge": 1862394,
+        "id": "expanded_villager_trades",
+        "curseforge_slug": "expanded-villager-trades"
       }
     },
     "furnicraft": {
@@ -91,6 +117,10 @@
       "publish": {
         "modrinth": "7OgRKPcG",
         "curseforge": 1290161
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "graves": {
@@ -99,6 +129,10 @@
       "publish": {
         "modrinth": "bYcfmIoG",
         "curseforge": 1849294
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "mobs-sit-cushions": {
@@ -117,6 +151,10 @@
       "publish": {
         "modrinth": "8MbhC0mp",
         "curseforge": 1294176
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "quick-shulker-boxes": {
@@ -126,6 +164,10 @@
       "publish": {
         "modrinth": "Xb1R3gX5",
         "curseforge": 1315785
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "silk-fortune-switch": {
@@ -137,7 +179,13 @@
         "curseforge": 1849373
       },
       "mod": {
-        "curseforge": 1862401
+        "curseforge": 1862401,
+        "id": "ketkets_silkfortuneswitch",
+        "curseforge_slug": "silk-fortune-switch"
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "stackraft": {
@@ -155,6 +203,10 @@
       "publish": {
         "modrinth": "7kMZ5YJj",
         "curseforge": 1849338
+      },
+      "publish_owners": {
+        "github": "actions",
+        "modrinth": "actions"
       }
     },
     "wolf-backpack": {
@@ -165,5 +217,10 @@
         "curseforge": 1849383
       }
     }
+  },
+  "publish_owner_defaults": {
+    "github": "manual",
+    "modrinth": "manual",
+    "curseforge": "manual"
   }
 }

@@ -1,0 +1,39 @@
+{
+  "license": "0BSD",
+  "license_sha256": "694ff4e7efec5dccf3ae98858864e15c84977a3c1f21ce0cc765f7ecb51e1237",
+  "loaders": {
+    "fabric": {
+      "metadata": "fabric.mod.json",
+      "minecraft": [
+        "26.3",
+        "26.4"
+      ],
+      "resource_loader": "fabric-resource-loader-v0"
+    },
+    "forge": {
+      "language": "lowcodefml",
+      "metadata": "META-INF/mods.toml",
+      "minecraft": [
+        "26.3"
+      ],
+      "version_range": "[66,)"
+    },
+    "neoforge": {
+      "language": "javafml",
+      "metadata": "META-INF/neoforge.mods.toml",
+      "minecraft": [
+        "26.3",
+        "26.4"
+      ],
+      "version_range": "[1,)"
+    },
+    "quilt": {
+      "metadata": "quilt.mod.json",
+      "minecraft": [
+        "26.3"
+      ],
+      "resource_loader": "fabric-resource-loader-v0"
+    }
+  },
+  "version": "ketket-datapack-wrapper-v1"
+}
