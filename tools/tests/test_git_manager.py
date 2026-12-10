@@ -183,7 +183,7 @@ class GitHubManagerTests(unittest.TestCase):
     def test_batch_runs_only_the_eligible_exact_pr(self):
         batch = self.fixture.root / "selected.json"
         batch.write_text(json.dumps([{"project": "example", "number": n, "head": self.head} for n in (2, 3, 4)]))
-        self.args.project = self.args.number = self.args.head = None
+        self.args.project = self.args.number = self.args.head = self.args.base = None
         self.args.batch_file = batch
         self.github.pr.side_effect = lambda _, n: {
             2: self.pr(2, statusCheckRollup=[{"name": "verify", "conclusion": "FAILURE"}]),
