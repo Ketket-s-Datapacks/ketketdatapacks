@@ -124,3 +124,8 @@ legend {font-size:11px;color:var(--muted)}
 details summary {cursor:pointer;color:var(--brand)}
 #review-label[hidden],#review-code[hidden] {display:none}
 @media(max-width:560px){.manager-form{grid-template-columns:minmax(0,1fr)}.manager-toolbar button{padding:6px 9px}}
+.manager-layout {grid-template-columns:minmax(0,1fr)}
+.manager-layout > *,.manager-layout .line-item > * {min-width:0}
+.manager-layout .line-item > * {overflow-wrap:anywhere}
+.manager-form label:not(.check) {min-width:0;grid-template-columns:minmax(0,1fr)}
+.manager-form label:not(.check) > select {min-width:0;width:100%}

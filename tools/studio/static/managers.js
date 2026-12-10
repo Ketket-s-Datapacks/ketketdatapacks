@@ -86,6 +86,23 @@ function managerTable(title, headers, rows, empty, subtitle) {
   return panel(title, subtitle, rows.length ? table(headers, rows, true) : note(empty));
 }
 function managerLink(name, href) { return link(name, href); }
+function searchable(section, label) {
+  const rows = [...section.querySelectorAll("tbody tr")];
+  if (!rows.length) return section;
+  const inputBox = input("", label, "search");
+  inputBox.setAttribute("aria-label", label);
+  const result = element("output", "muted", rows.length + " rows");
+  inputBox.addEventListener("input", () => {
+    const query = inputBox.value.trim().toLowerCase();
+    for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+    const count = rows.filter(row => !row.hidden).length;
+    result.textContent = count ? (count + " of " + rows.length) : "No matches";
+  });
+  const filters = append(element("div", "manager-toolbar panel-body"), inputBox, result);
+  section.querySelector(".panel-head").after(filters);
+  return section;
+}
+
 
 async function gitView(data, slug) {
   const grid = element("div", "manager-layout"), viewOutput = feedback();
@@ -100,8 +117,8 @@ async function gitView(data, slug) {
     return [selectRow, projectLink, row.branch || "—", gitBadge(row),
       (row.ahead ?? "—") + " / " + (row.behind ?? "—"), row.change_count, blockerText(row.blockers) || "—"];
   });
-  repoSelection.append(managerTable("Repositories", ["Select","Repository","Branch","Status","Ahead / behind","Changed paths","Blockers"],
-    repositories, "No local repositories could be read."));
+  repoSelection.append(searchable(managerTable("Repositories", ["Select","Repository","Branch","Status","Ahead / behind","Changed paths","Blockers"],
+    repositories, "No local repositories could be read."), "Filter repositories"));
   const pullRows = data.remote.flatMap(entry => entry.pull_requests.map(pr => ({...pr, project:entry.project})));
   pullSelection.append(managerTable("Pull requests", ["Select","Project","Pull request","Base","Verification","Eligibility","Blockers"],
     pullRows.map((pr,i) => {
@@ -178,8 +195,8 @@ async function deployView(data, slug) {
     shown.push(["—", beta.name, "Beta", badge(beta.deployment), "—", "—", "—", "—",
       beta.registered ? "Deployment unavailable" : "Local project registration required"]);
   }
-  selection.append(managerTable("Installations", ["Select","Project","Lifecycle","Status","Last source","Target","Last deployment","Rollback","Blockers"],
-    shown, "No installation records."));
+  selection.append(searchable(managerTable("Installations", ["Select","Project","Lifecycle","Status","Last source","Target","Last deployment","Rollback","Blockers"],
+    shown, "No installation records."), "Filter installations"));
   const overview = data.overview;
   const deployButtons = append(element("div", "manager-toolbar"), labeled("Project",picker));
   if (data.configured) append(deployButtons,
@@ -224,16 +241,27 @@ async function releaseView(data, slug) {
     bump.firstChild.addEventListener("change", () => { version.disabled = bump.firstChild.checked; });
     const mc = checks("Minecraft versions", data.minecraft, project.minecraft);
     const type = select("release-kind", [["datapack","Datapack"],["mod","Mod",!modEnabled],["all","Datapack and mod",!modEnabled]]);
-    const target = select("release-target", [["all","All configured targets"], ...["github","modrinth","curseforge"].map(
-      v => [v, words(v), !project.targets?.includes(v) && !project.mod_targets?.includes(v)])
-    ]);
+    const target = element("fieldset", "wide");
+    target.append(element("legend", "", "Publication platforms"));
+    const platformNames = {github:"GitHub", modrinth:"Modrinth", curseforge:"CurseForge"};
+    for (const platform of Object.keys(platformNames)) target.append(check(platform, platformNames[platform]));
+    function updateTargets() {
+      const allowed = new Set([...(type.value !== "mod" ? project.targets : []),
+        ...(type.value !== "datapack" ? project.mod_targets : [])]);
+      for (const item of target.querySelectorAll("input")) {
+        item.disabled = !allowed.has(item.value);
+        item.checked = !item.disabled;
+      }
+    }
+    updateTargets();
+    type.addEventListener("change", updateTargets);
     const loaders = checks("Mod loaders", project.loaders || []);
     loaders.hidden = type.value === "datapack";
     type.addEventListener("change", () => { loaders.hidden = type.value === "datapack"; });
     const form = append(element("div","manager-form"),
       labeled("Current version", element("strong","",project.version || "Unknown")), labeled("New version",version), bump,
-      labeled("Artifact type",type), labeled("Publication target",target), mc, loaders, labeled("Release notes",notes,true));
-    const params = () => ({project:project.slug,target:target.value,type:type.value,
+      labeled("Artifact type",type), target, mc, loaders, labeled("Release notes",notes,true));
+    const params = () => checked(target).length && ({project:project.slug,targets:checked(target),type:type.value,
       ...(version.value && !bump.firstChild.checked ? {version:version.value} : {}),
       ...(bump.firstChild.checked ? {bump:true} : {}), ...(checked(mc).length ? {minecraft:checked(mc)} : {}),
       ...(notes.value.trim() ? {notes:notes.value} : {}),
@@ -241,12 +269,12 @@ async function releaseView(data, slug) {
     const choices = await request("/api/refs/" + project.slug).catch(() => ({refs:[]}));
     availableRefs = choices.refs;
     const ref = select("release-ref", [["","Select a commit"], ...availableRefs.map(r => [r.commit, r.label + " · " + r.commit.slice(0,12)])]);
-    const build = () => ref.value && ({project:project.slug,ref:ref.value,target:target.value,type:type.value,
+    const build = () => ref.value && checked(target).length && ({project:project.slug,ref:ref.value,targets:checked(target),type:type.value,
       ...(type.value !== "datapack" && checked(loaders).length ? {loaders:checked(loaders)} : {})});
     const actions = append(element("div","manager-actions"),
       commandButton("Preview plan", "release.plan", params, output),
       commandButton("Review metadata preparation", "release.prepare", () => {
-        const p=params();return p.notes && (p.version || p.bump) && p;
+        const p=params();return p && p.notes && (p.version || p.bump) && p;
       }, output));
     const prepare = panel("Release configuration", modEnabled ? null : "Mod distribution requires an approved mod identity and platform mapping.",
       append(element("div","panel-body"),form,actions));
@@ -308,6 +336,45 @@ async function releaseView(data, slug) {
     append(element("div","panel-body"), append(element("div","manager-form"),
       labeled("Run",runId),labeled("Commit for an unpinned run",resumeRef),discord),
       tools, output, record)));
+  const runtimeArtifact = select("runtime-artifact", [["","Select a JAR"]]);
+  const runtimePair = select("runtime-pair", [["","Select loader and Minecraft"]]);
+  const historical = select("runtime-historical", [["","Fresh instance"],["1.0.0","Upgrade from 1.0.0"],["1.0.1","Upgrade from 1.0.1"]]);
+  const eula = check("accept-eula","I accept the Minecraft EULA for this isolated test");
+  const runtimeOut = feedback();
+  const selectedRecord = () => recent.find(r => r.id === runId.value);
+  function pairs() {
+    const artifact = selectedRecord()?.artifacts?.find(a => a.name === runtimeArtifact.value);
+    runtimePair.replaceChildren(...[["","Select loader and Minecraft"],
+      ...Object.entries(artifact?.loader_minecraft || {}).flatMap(([loader,versions]) => versions.map(mc => [
+        loader + ":" + mc, words(loader) + " ? " + mc
+      ]))].map(([value,label]) => {const option=element("option","",label);option.value=value;return option;}));
+  }
+  runtimeArtifact.addEventListener("change", pairs);
+  runId.addEventListener("change", () => {
+    const current = selectedRecord();
+    runtimeArtifact.replaceChildren(...[["","Select a JAR"],...(current?.artifacts || [])
+      .filter(a => a.type === "mod").map(a => [a.name,a.name])]
+      .map(([value,label]) => {const option=element("option","",label);option.value=value;return option;}));
+    historical.hidden = current?.project !== "expanded-villager-trades";
+    historical.value = "";
+    eula.firstChild.checked = false;
+    pairs();
+  });
+  const runtimeParams = () => {
+    if (!runId.value || !runtimeArtifact.value || !runtimePair.value) return null;
+    const [loader,minecraft] = runtimePair.value.split(":");
+    return {run_id:runId.value,artifact:runtimeArtifact.value,loader,minecraft,
+            ...(historical.value ? {historical:historical.value} : {})};
+  };
+  grid.append(panel("Isolated runtime acceptance", "Use the selected release run. Logs and evidence are returned with the tested SHA-256.",
+    append(element("div","panel-body"), append(element("div","manager-form"),
+       labeled("Artifact",runtimeArtifact),labeled("Loader and Minecraft",runtimePair),labeled("Historical test",historical),
+       append(element("div","wide"),eula,link("Read the Minecraft EULA", "https://www.minecraft.net/eula"))),
+       append(element("div","manager-actions"),
+        commandButton("Check test environment", "release.runtime-plan",runtimeParams,runtimeOut),
+        commandButton("Review runtime test", "release.runtime", () => {
+          const params=runtimeParams();return params && eula.firstChild.checked && {...params,accept_eula:true};
+        },runtimeOut)),runtimeOut)));
   return grid;
 }
 

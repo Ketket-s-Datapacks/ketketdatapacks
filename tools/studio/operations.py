@@ -62,7 +62,7 @@ class Cli:
     def run(self, args):
         try:
             result = subprocess.run([sys.executable, "-B", str(self.portal / "tools/ketket.py"), *args, "--json"],
-                                    cwd=self.portal, capture_output=True, timeout=180, stdin=subprocess.DEVNULL,
+                                    cwd=self.portal, capture_output=True, timeout=660 if args[0] == "runtime" else 180, stdin=subprocess.DEVNULL,
                                     env=os.environ | {"GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"})
         except subprocess.TimeoutExpired:
             return failure("cli_timeout", "The command timed out. Inspect Manager state before retrying.", status=124)
@@ -90,12 +90,15 @@ class Jobs:
         self.items, self.approvals = OrderedDict(), {}
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.lock = Lock()
+        self.stopping = False
         self.remote = None
         self.connections = {}
         self.changed = lambda: None
 
     def submit(self, owner, operation_name, task, fingerprint=None):
         with self.lock:
+            if self.stopping:
+                raise ApiError(409, "studio_stopping", "Wait for Studio to reopen before starting an operation.")
             for item in self.items.values():
                 review = self.approvals.get(item.get("output", {}).get("review"))
                 pending = item["state"] in ("queued", "running") or (
@@ -293,7 +296,7 @@ def review_scope(data):
 def outcome(data):
     result = data.get("result", {})
     status = result.get("status")
-    if status in ("blocked", "unknown", "uncertain", "awaiting_moderation", "pending_moderation", "pending_review", "partial", "failed"):
+    if status in ("blocked", "unknown", "uncertain", "awaiting_moderation", "pending_moderation", "pending_review", "partial", "failed", "passed"):
         return status
     if not data.get("ok") or data.get("exit_code"):
         changed = {"merged", "github_auto_merge_enabled", "fast_forwarded", "fetched", "deployed", "adopted", "rolled_back"}

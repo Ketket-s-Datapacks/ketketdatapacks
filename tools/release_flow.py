@@ -56,11 +56,18 @@ def scopes(matrix):
 
 
 def selection(project, portal, args, metadata):
-    requested_target = args.target
     kind = args.type
-    has_identity = bool(project.mod.get("id"))
-    platforms = [p for p in MOD_TARGETS if requested_target in ("all", p)
-                 and project.mod.get(p) and has_identity]
+    requested = [args.target] if isinstance(args.target, str) else args.target or ["all"]
+    if (len(requested) != len(set(requested)) or set(requested) - {"all", "github", *MOD_TARGETS}
+            or "all" in requested and len(requested) > 1):
+        raise ReleaseError("invalid_target_selection", "Choose unique platforms, or all by itself.")
+    mods = {p for p in MOD_TARGETS if project.mod.get("id") and project.mod.get(p)}
+    supported = (set(project.targets) if kind != "mod" else set()) | (mods if kind != "datapack" else set())
+    targets = supported if requested == ["all"] else set(requested)
+    if not targets <= supported:
+        code = "no_mod_target" if kind == "mod" else "unconfigured_release_target"
+        raise ReleaseError(code, "A selected platform is unconfigured for the requested artifact type.")
+    platforms = [p for p in MOD_TARGETS if p in targets and p in mods]
     if kind == "mod" and not platforms:
         raise ReleaseError("no_mod_target", "No approved mod profile matches the selected target.")
     if kind == "datapack" and args.loader:
@@ -69,7 +76,7 @@ def selection(project, portal, args, metadata):
     required = {}
     if kind != "mod":
         for p, target in project.targets.items():
-            if requested_target in ("all", p):
+            if p in targets:
                 required[f"{p}:{project.artifact_name(metadata.version)}"] = repo if p == "github" else target
     variants, warnings = [], []
     pin = None

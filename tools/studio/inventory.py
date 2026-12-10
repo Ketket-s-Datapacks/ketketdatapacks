@@ -54,7 +54,7 @@ def release_summary(job):
             "commit": flow.get("pinned_commit") or job.get("source_commit"), "tag": "v" + str(job.get("product_version")),
             "resolved": bool(flow.get("pinned_commit")), "targets": flow.get("required", job.get("configured_targets", {})),
             "artifacts": [{k: v.get(k) for k in ("name", "type", "sha256", "verification_status",
-                          "runtime_status", "platform")} for v in job.get("artifacts", [])],
+                          "runtime_status", "platform", "loader_minecraft", "runtime_acceptance")} for v in job.get("artifacts", [])],
             "preflight": flow.get("preflight_rows", []), "discord": flow.get("discord", {}),
             "publications": publications, "next_action": job.get("next_action"),
             "blockers": issues(job.get("blockers") or job.get("errors"))}
