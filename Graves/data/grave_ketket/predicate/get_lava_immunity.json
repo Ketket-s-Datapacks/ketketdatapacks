@@ -1,9 +1,0 @@
-{
-  "value": {
-    "type": "minecraft:storage",
-    "storage": "ket.settings",
-    "path": "lava_immunity"
-  },
-  "type": "minecraft:int_value_check",
-  "test": 1
-}

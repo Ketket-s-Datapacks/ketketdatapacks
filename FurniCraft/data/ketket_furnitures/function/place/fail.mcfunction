@@ -1,3 +1,0 @@
-setblock ~ ~ ~ air
-kill @s
-

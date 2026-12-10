@@ -1,1 +1,0 @@
-execute as @e[type=item] if data entity @s Thrower at @s if block ~ ~-1 ~ minecraft:water_cauldron positioned ~ ~1 ~ run function ketket_bcauldron:iswashable

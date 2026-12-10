@@ -11,3 +11,7 @@ upload/
 
 # Not ve taslak dosyalari
 *.notes.md
+
+# Yerel is ve test ciktilari
+.local/
+*.jar

@@ -1,9 +1,0 @@
-{
-  "entity": "this",
-  "predicate": {
-    "minecraft:targeted_entity": {
-      "minecraft:entity_type": "minecraft:pig"
-    }
-  },
-  "type": "minecraft:entity_properties"
-}
