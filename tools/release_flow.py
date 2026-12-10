@@ -158,6 +158,9 @@ def notes_digest(notes):
 def release(runs, registry, args):
     git = Git(registry.resolve(args.project))
     commit = git.commit(args.ref or "HEAD")
+    expected = getattr(args, "expected_head", None)
+    if expected and commit != expected:
+        raise ReleaseError("approval_scope_changed", "The release source commit changed after preview.")
     saved = read_metadata(git, commit)
     planning_blockers, planning_warnings = [], []
     if args.ref:

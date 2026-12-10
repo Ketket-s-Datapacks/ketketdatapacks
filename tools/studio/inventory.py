@@ -9,7 +9,7 @@ import re
 
 from deploy_store import safe
 from project_local import MANIFEST, beta_root, local_project, manifest, valid_namespace
-from release_source import Git, Registry, ReleaseError, announcement, compatible, format_range, read_metadata
+from release_source import FORMAT_VERSIONS, Git, Registry, ReleaseError, announcement, compatible, format_range, read_metadata
 from release_zip import RUN_ID, Runs
 from studio.operations import now
 
@@ -44,13 +44,18 @@ def release_summary(job):
     flow = job.get("orchestration", {})
     stages = {k: v["status"] for k, v in flow.get("stages", {}).items() if isinstance(v, dict) and "status" in v}
     publications = [{"platform": v.get("platform"), "status": v.get("publication_status"),
-                     "blockers": issues(v.get("errors")), "project_id": v.get("project_id"),
+                     "blockers": issues(v.get("errors")), "project_id": v.get("project_id"), "artifact": v.get("artifact"),
                      "curseforge_link": datapack_link(v)}
                     for v in job.get("publications", {}).values() if isinstance(v, dict)]
     runtime = sorted({v.get("runtime_status") for v in job.get("artifacts", [])
                       if v.get("type") == "mod" and isinstance(v.get("runtime_status"), str)})
     return {"id": job.get("run_id"), "project": job.get("project_slug"), "version": job.get("product_version"),
             "verification": job.get("verification_status"), "stages": stages, "runtime": runtime,
+            "commit": flow.get("pinned_commit") or job.get("source_commit"), "tag": "v" + str(job.get("product_version")),
+            "resolved": bool(flow.get("pinned_commit")), "targets": flow.get("required", job.get("configured_targets", {})),
+            "artifacts": [{k: v.get(k) for k in ("name", "type", "sha256", "verification_status",
+                          "runtime_status", "platform")} for v in job.get("artifacts", [])],
+            "preflight": flow.get("preflight_rows", []), "discord": flow.get("discord", {}),
             "publications": publications, "next_action": job.get("next_action"),
             "blockers": issues(job.get("blockers") or job.get("errors"))}
 
@@ -212,7 +217,8 @@ class Inventory:
                                "managed": managed if deploy_result else None, "unmanaged": unmanaged if deploy_result else None,
                                "blocked": sum(r["status"] in ("blocked", "recovery_required") for r in deploy_rows.values()),
                                "error": deploy.get("error")},
-                "releases": releases, "release_error": release_error, "events": events}, icons
+                "releases": releases, "release_error": release_error, "events": events,
+                "git_detail": git.get("result", {}).get("rows", []), "deploy_detail": deploy_result}, icons
 
     def active(self, registry, slug):
         row = {"id": slug, "slug": slug, "name": slug, "active": True, "status": "active",
@@ -230,6 +236,8 @@ class Inventory:
             platforms["CurseForge"] = "https://www.curseforge.com/minecraft/search?" + urlencode(
                 {"class": "data-packs", "search": p.name})
         row.update({"name": p.name, "namespace": p.namespace, "platforms": platforms,
+                    "targets": sorted(p.targets), "loaders": p.mod.get("loaders", []) if p.mod.get("id") else [],
+                    "mod_targets": [t for t in ("modrinth", "curseforge") if p.mod.get("id") and p.mod.get(t)],
                     "mod": "configured" if p.mod.get("id") else "requested" if registry.entries[slug].get("mod_preference")
                     else "not_configured"})
         try:
@@ -241,6 +249,70 @@ class Inventory:
         except (OSError, ReleaseError) as exc:
             row["metadata_error"] = exc.as_dict() if isinstance(exc, ReleaseError) else {"code": "metadata_unavailable"}
         return row, p.checkout
+
+    def manager(self, name):
+        data = self.snapshot()
+        projects = data["projects"]
+        if name == "git":
+            from git_workspace import allowed_path
+            rows = []
+            for original in data["git_detail"]:
+                row = git_row(original) | {"project": original["project"], "files": []}
+                names = [c["path"] for c in original.get("changes", [])] + original.get("untracked", [])
+                for path in sorted(set(names)):
+                    try:
+                        allowed_path(path)
+                    except ReleaseError:
+                        continue
+                    row["files"].append(path)
+                row["change_count"] = len(names)
+                rows.append(row)
+            remote = self.jobs.remote or {}
+            return {"projects": projects, "rows": rows, "remote_at": remote.get("at"),
+                    "remote": [{"project": r["project"], "pull_requests": r.get("pull_requests", []),
+                                "blockers": r.get("blockers", [])} for r in remote.get("rows", [])]}
+        if name == "deploy":
+            from deploy_manager import Server
+            result = data["deploy_detail"]
+            rows = list(result.get("rows", []))
+            for beta in projects:
+                if beta.get("registered"):
+                    extra = self.cli.run(("deploy", "status", beta["slug"]))
+                    rows.extend(extra.get("result", {}).get("rows", []))
+            try:
+                reload_mode = Server.load(Registry(self.portal)).reload_mode
+            except (ReleaseError, OSError):
+                reload_mode = "disabled"
+            return {"projects": projects, "rows": rows, "configured": bool(result),
+                    "overview": data["deployment"], "world": result.get("world"), "reload_mode": reload_mode,
+                    "unmapped": result.get("unmapped_installations", [])}
+        return {"projects": projects, "releases": data["releases"], "minecraft": list(FORMAT_VERSIONS)}
+
+    def refs(self, slug):
+        from git_workspace import Checkout, OID, local_status, resolve
+        scope = resolve(Registry(self.portal), slug, allow_development=True)
+        repo = Checkout(scope, validate_origin=not scope.local_only)
+        state = local_status(repo)
+        heads = []
+        raw = repo.call("for-each-ref", "--count=40", "--sort=-creatordate",
+                        "--format=%(refname)", "refs/heads", "refs/tags")
+        for ref in raw.decode().splitlines():
+            commit = repo.ref(ref)
+            if commit and OID.fullmatch(commit):
+                heads.append({"label": ref.removeprefix("refs/heads/").removeprefix("refs/tags/"), "commit": commit})
+        if state["local_commit"]:
+            heads.insert(0, {"label": "HEAD", "commit": state["local_commit"]})
+        from git_workspace import allowed_path
+        paths = set(state["untracked"]) | {v["path"] for v in state["changes"]}
+        files = []
+        for path in sorted(paths):
+            try:
+                allowed_path(path)
+            except ReleaseError:
+                continue
+            files.append(path)
+        return {"refs": heads, "branch": state["branch"], "files": files, "clean": state["clean"],
+                "commit": state["local_commit"]}
 
     def dashboard(self):
         data = self.snapshot()

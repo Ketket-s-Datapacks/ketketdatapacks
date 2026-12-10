@@ -12,14 +12,18 @@ from time import monotonic
 
 from release_source import Registry, ReleaseError
 from studio.inventory import Inventory, image
-from studio.operations import ApiError, Cli, Jobs, operation
+from studio.operations import ApiError, Cli, Jobs
+from studio.commands import operation
 
 
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/studio.css": ("studio.css", "text/css; charset=utf-8"),
-          "/studio.js": ("studio.js", "text/javascript; charset=utf-8")}
+          "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
+          "/managers.js": ("managers.js", "text/javascript; charset=utf-8")}
 JOB = re.compile(r"/api/jobs/([a-f0-9]{32})")
 ICON = re.compile(r"/icons/([a-z0-9-]{1,100})\.png")
+MANAGER = re.compile(r"/api/managers/(git|deploy|release|new)")
+REFS = re.compile(r"/api/refs/([a-z0-9][a-z0-9-]{0,59})")
 TOKEN = re.compile(r"[a-f0-9]{32}")
 
 
@@ -130,9 +134,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         sizes = self.headers.get_all("Content-Length", [])
-        if (self.headers.get("Transfer-Encoding") or len(sizes) != 1 or not re.fullmatch(r"[0-9]{1,4}", sizes[0])
-                or not 1 <= int(sizes[0]) <= 4096 or self.headers.get_content_type() != "application/json"):
-            raise ApiError(400, "invalid_body", "Send a JSON object with at most 4096 bytes.")
+        if (self.headers.get("Transfer-Encoding") or len(sizes) != 1 or not re.fullmatch(r"[0-9]{1,5}", sizes[0])
+                or not 1 <= int(sizes[0]) <= 16384 or self.headers.get_content_type() != "application/json"):
+            raise ApiError(400, "invalid_body", "Send a JSON object with at most 16384 bytes.")
         try:
             data = json.loads(self.rfile.read(int(sizes[0])))
         except (ValueError, OSError):
@@ -153,6 +157,23 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/projects":
                 self.json(200, studio.cli.public({"projects": studio.inventory.snapshot()["projects"]}))
                 return
+            if match := MANAGER.fullmatch(path):
+                self.json(200, studio.cli.public(studio.inventory.manager(match[1])))
+                return
+            if match := REFS.fullmatch(path):
+                self.json(200, studio.cli.public(studio.inventory.refs(match[1])))
+                return
+            if path == "/api/activity":
+                self.json(200, {"jobs": studio.jobs.activity(owner)})
+                return
+            if path == "/api/settings":
+                data = studio.cli.run(("connections",))
+                settings = data.get("result", {}).get("services", {})
+                info = studio.inventory.snapshot()
+                self.json(200, studio.cli.public({"workspace": str(studio.portal.parent),
+                          "server": info.get("deployment"), "world": info["deploy_detail"].get("world"),
+                          "services": settings, "checks": studio.jobs.connections}))
+                return
             if path == "/brand.png":
                 asset = image(studio.portal / ".media/datapack-other/icon.png")
                 if asset:
@@ -170,15 +191,15 @@ class Handler(BaseHTTPRequestHandler):
             data = self.body()
             if set(data) != {"operation", "parameters"}:
                 raise ApiError(400, "invalid_request", "Select an operation and parameters.")
-            args, mutation = operation(Registry(studio.portal), data["operation"], data["parameters"])
-            self.json(202, studio.jobs.start(owner, data["operation"], args, mutation))
+            command = operation(Registry(studio.portal), data["operation"], data["parameters"])
+            self.json(202, studio.jobs.start(owner, data["operation"], command))
             return
         elif path == "/api/confirm":
             data = self.body()
             if (set(data) != {"review", "code"} or not isinstance(data["review"], str)
                     or not TOKEN.fullmatch(data["review"]) or not isinstance(data["code"], str)
-                    or not re.fullmatch(r"[a-f0-9]{12}", data["code"])):
-                raise ApiError(400, "invalid_confirmation", "Enter the code printed for the reviewed operation.")
+                    or not re.fullmatch(r"[ A-Z-]{0,32}", data["code"])):
+                raise ApiError(400, "invalid_confirmation", "Confirm the reviewed scope in Studio.")
             self.json(202, studio.jobs.confirm(owner, data["review"], data["code"]))
             return
         raise ApiError(404, "route_not_found", "This Studio endpoint does not exist.")

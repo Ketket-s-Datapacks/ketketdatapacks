@@ -121,7 +121,7 @@ async function run(name, parameters, control, output) {
   output.textContent = "Queued…";
   try {
     const job = await waitJob(await request("/api/jobs", {operation:name, parameters}), output);
-    output.textContent = job.output?.error?.message || words(job.state);
+    updateOutput(output, job);
     if (job.state === "awaiting_approval") presentReview(job, output);
     return job;
   } catch (error) {
@@ -132,21 +132,36 @@ async function run(name, parameters, control, output) {
 }
 function presentReview(job, output) {
   const dialog = $("#review");
-  activeReview = {reference:job.output.review, output};
+  activeReview = {reference:job.output.review, output, operation:job.operation};
+  const phrase = job.output.confirmation_phrase || "";
+  const field = $("#review-code");
+  field.required = Boolean(phrase);
+  field.hidden = !phrase;
+  $("#review-label").hidden = !phrase;
+  $("#review-label").textContent = phrase ? "Type " + phrase + " to confirm" : "";
   $("#review-info").textContent = "Review " + job.output.review_reference + " expires in five minutes.";
-  $("#review-scope").textContent = JSON.stringify(job.output.result, null, 2);
+  $("#review-scope").textContent = JSON.stringify(job.output.scope ? {scope:job.output.scope, plan:job.output.result} : job.output.result, null, 2);
   $("#review-code").value = "";
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 $("#review-cancel").addEventListener("click", () => $("#review").close());
 $("#review-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const {reference, output} = activeReview;
+  if (!event.isTrusted || !activeReview) return;
+  const {reference, output, operation} = activeReview;
+  activeReview = null;
   const code = $("#review-code").value;
   $("#review").close();
   try {
     const job = await waitJob(await request("/api/confirm", {review:reference, code}), output);
-    output.textContent = job.output?.error?.message || words(job.state);
+    updateOutput(output, job);
+    if (job.state === "completed" && operation === "project.create") {
+      location.hash = "#projects/beta-" + job.output.result.project;
+    } else if (job.state === "completed" && operation === "project.activate") {
+      location.hash = "#projects/" + job.output.result.project;
+    } else if (job.state === "completed" && operation === "project.register") {
+      render();
+    }
   } catch (error) { output.textContent = error.message; }
 });
 
@@ -279,16 +294,10 @@ function detail(project) {
         project.metadata_error && note(project.metadata_error.message || "Metadata could not be read.", "errors"),
         project.deployment_blockers?.length && note(blockerText(project.deployment_blockers), "errors"), result)),
       panel("Manager tools", null, statusRows([
-        ["Repository", link("Git Manager", "#git")], ["Test installation", link("Deploy Manager", "#deploy")],
-        ["Release files", link("Release Manager", "#release")]]))));
-}
-function secondary(view, data) {
-  if (view === "activity") return append(element("div"), intro("Activity", "Recent local evidence."),
-    panel("Recent activity", null, activityRows(data.activity)));
-  if (view === "settings") return append(element("div"), intro("Settings", "Local application preferences."),
-    panel("Appearance", null, statusRows([["Color theme", button("Toggle theme", changeTheme)]])));
-  return append(element("div"), intro(names[view]), panel("Available in the CLI", null,
-    note("This Manager’s controls will be added in a later phase.")));
+        ["Repository", link("Git Manager", "#git/" + (project.slug || ""))],
+        ["Test installation", link("Deploy Manager", "#deploy/" + (project.slug || ""))],
+        ["Release files", link("Release Manager", "#release/" + (project.slug || ""))],
+        ["Project lifecycle", link("Project Generator", "#new/" + (project.slug || ""))]]))));
 }
 async function render() {
   const version = ++generation;
@@ -296,6 +305,10 @@ async function render() {
   const view = Object.hasOwn(names,key) ? key : "dashboard";
   $("#section").textContent = names[view];
   for (const item of document.querySelectorAll("nav a")) {
+    if (["git","deploy","release","new"].includes(item.dataset.view)) {
+      const context = id?.startsWith("beta-") ? id.slice(5) : id;
+      item.href = "#" + item.dataset.view + (context && !context.startsWith("legacy-") ? "/" + context : "");
+    }
     if (item.dataset.view === view) item.setAttribute("aria-current","page");
     else item.removeAttribute("aria-current");
   }
@@ -310,7 +323,7 @@ async function render() {
         content = project ? detail(project) : note("Project not found.");
       } else content = projectList(data.projects);
     } else if (view === "dashboard") content = dashboard(await request("/api/dashboard"));
-    else content = secondary(view, view === "activity" ? await request("/api/dashboard") : undefined);
+    else content = await managerView(view, id);
     if (version === generation) app.replaceChildren(content);
   } catch (error) {
     if (version === generation) app.replaceChildren(intro(names[view]), note(error.message, "errors"));
