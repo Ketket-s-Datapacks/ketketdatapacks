@@ -29,10 +29,53 @@ class Parser(argparse.ArgumentParser):
         raise ReleaseError("usage", message)
 
 
+
+def git_commands(sub):
+    git = sub.add_parser("git", help="Inspect and manage the registered Git repositories.")
+    commands = git.add_subparsers(dest="git_command", required=True)
+    status = commands.add_parser("status", help="Inspect Git state and GitHub pull requests.")
+    sync = commands.add_parser("sync", help="Fetch and optionally fast-forward clean branches.")
+    for selected in (status, sync):
+        selected.add_argument("project", nargs="?", help="Active project slug or portal.")
+        selected.add_argument("--all", action="store_true", help="Include the portal and all active projects.")
+    status.add_argument("--local", action="store_true", help="Read only cached local state.")
+    sync.add_argument("--dry-run", action="store_true")
+    sync.add_argument("--fetch-only", action="store_true")
+    commit = commands.add_parser("commit", help="Commit an explicit set of files.")
+    push = commands.add_parser("push", help="Push a reviewed branch without tags.")
+    pr = commands.add_parser("pr", help="List, inspect, or create a pull request.")
+    merge = commands.add_parser("merge", help="Merge an explicitly approved pull request or batch.")
+    auto = commands.add_parser("auto-merge", help="Apply head-bound GitHub auto-merge when safe.")
+    for action in (commit, push, pr, merge, auto):
+        write = action.add_mutually_exclusive_group()
+        write.add_argument("--dry-run", action="store_true", help="Preview only (the default).")
+        write.add_argument("--apply", action="store_true", help="Apply the exact approved preview.")
+        action.add_argument("--authorize", help="Authorization digest returned by the preview.")
+    for action in (commit, push, pr):
+        action.add_argument("project", help="Active project slug or portal.")
+    for action in (commit, push):
+        action.add_argument("--branch", required=True)
+    commit.add_argument("--file", action="append", required=True)
+    commit.add_argument("--message", required=True)
+    push.add_argument("--to", help="Explicit destination branch, defaults to --branch.")
+    pr.add_argument("--number", type=int)
+    pr.add_argument("--head")
+    pr.add_argument("--base")
+    pr.add_argument("--title")
+    pr.add_argument("--body-file", type=Path)
+    for action in (merge, auto):
+        action.add_argument("project", nargs="?")
+        action.add_argument("--number", type=int)
+        action.add_argument("--head", help="Full expected PR head commit.")
+        action.add_argument("--base")
+        action.add_argument("--batch-file", type=Path, help="Explicit JSON list of project, number, head and optional base.")
+        action.add_argument("--method", choices=("merge", "squash", "rebase"), default="merge")
+
 def parser() -> Parser:
     commands = Parser(prog="ketket", description="Offline datapack release core")
     commands.add_argument("--json", action="store_true", help="Print one JSON response.")
     sub = commands.add_subparsers(dest="command", required=True)
+    git_commands(sub)
     release = sub.add_parser("release", help="Plan, prepare, or build an orchestrated release.")
     release.add_argument("project")
     release.add_argument("--ref", help="Build an existing local release commit.")
@@ -218,6 +261,10 @@ def dispatch(args) -> dict:
             return flow_status(job)
         return job
     registry = Registry(PORTAL)
+    if args.command == "git":
+        from git_manager import execute
+
+        return execute(registry, args)
     if args.command == "release":
         from release_flow import release
 
