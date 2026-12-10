@@ -117,6 +117,8 @@ def parser() -> Parser:
     commands = Parser(prog="ketket", description="Offline datapack release core")
     commands.add_argument("--json", action="store_true", help="Print one JSON response.")
     sub = commands.add_subparsers(dest="command", required=True)
+    studio = sub.add_parser('studio', help='Start the local Development Center.')
+    studio.add_argument('--port', type=int, default=8765, help='Use port 0 to select an available loopback port.')
     git_commands(sub)
     deploy_commands(sub)
     project_commands(sub)
@@ -410,7 +412,15 @@ def main(argv: list[str] | None = None) -> int:
                     break
             output = {"help": command_parser.format_help()}
         else:
-            output = dispatch(parser().parse_args(words))
+            selected = parser().parse_args(words)
+            if selected.command == "studio":
+                if machine:
+                    raise ReleaseError("usage", "Start Studio without --json and open its local link.")
+                from studio.server import serve
+
+                serve(PORTAL, selected.port)
+                return 0
+            output = dispatch(selected)
         result["result"] = output
         if output.get("blockers"):
             result.update(ok=False, error=output["blockers"][0])

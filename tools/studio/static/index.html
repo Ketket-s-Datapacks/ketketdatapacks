@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Development Center · Ketket's Datapacks</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="identity" href="#dashboard">
+        <span class="brand" aria-hidden="true">K</span>
+        <span><strong>Ketket's Datapacks</strong><small>Development Center</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <a href="#dashboard" data-view="dashboard"><span aria-hidden="true">▦</span>Dashboard</a>
+        <a href="#projects" data-view="projects"><span aria-hidden="true">▤</span>Projects</a>
+        <a href="#git" data-view="git"><span aria-hidden="true">⑂</span>Git Manager</a>
+        <a href="#deploy" data-view="deploy"><span aria-hidden="true">⇣</span>Deploy Manager</a>
+        <a href="#release" data-view="release"><span aria-hidden="true">△</span>Release Manager</a>
+        <a href="#new" data-view="new"><span aria-hidden="true">＋</span>New Project</a>
+        <a href="#activity" data-view="activity"><span aria-hidden="true">≋</span>Activity</a>
+        <a href="#settings" data-view="settings"><span aria-hidden="true">⚙</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot"><i class="dot good"></i>Local workspace</div>
+    </aside>
+    <div class="workspace">
+      <header class="bar"><span>Workspace <span class="divider">/</span> <strong id="section">Dashboard</strong></span>
+        <button type="button" id="theme" aria-label="Toggle color theme">☼ <span>Light mode</span></button>
+      </header>
+      <main id="view" aria-busy="true"><p class="state">Connecting to the local workspace…</p></main>
+    </div>
+  </div>
+  <dialog id="review">
+    <form method="dialog" id="review-form">
+      <h2>Review operation</h2>
+      <p class="muted" id="review-info"></p>
+      <pre id="review-scope"></pre>
+      <label for="review-code">Confirmation code from the Studio terminal</label>
+      <input id="review-code" autocomplete="off" pattern="[a-f0-9]{12}" required>
+      <div class="actions">
+        <button type="button" id="review-cancel">Cancel</button>
+        <button type="submit" class="primary">Confirm reviewed scope</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
