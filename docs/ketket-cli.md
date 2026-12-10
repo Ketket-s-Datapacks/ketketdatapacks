@@ -16,3 +16,12 @@ Komutları portal kökünden çalıştır. Genel kullanım `python tools/ketket.
 | Uzlaştırma ve temizleme | Kesinti sonrası `status RUN_ID` ve `preflight RUN_ID`; aynı run üzerinden yetkili `resume`. `clean RUN_ID` önizler. `--apply`, doğrulanmış public kopya kanıtı ve ayrı kullanıcı yetkisiyle kullanılır. |
 
 Windows’ta `Development Center.cmd` çift tıklamayla Studio’yu açar. `Development Center.cmd stop` bekleyen işler bittiğinde kontrollü kapatır. `Development Center.cmd shortcut` marka ikonlu masaüstü kısayolu oluşturur.
+
+### Tamamlayıcı işlemler
+
+- GitHub PR kontrolü ve otomatik merge için `git pr SLUG --number N` ve `git auto-merge SLUG --number N --head FULL_SHA --base main` kullan. Auto-merge aynı yetki özetine ve GitHub koruma kurallarına tabidir.
+- Başarısız deploy sonrası `deploy recover SLUG`, yerel reload için `deploy reload` ile önizle. Yazma yalnız açık onay ve `--apply --authorize DIGEST` ile yapılır.
+- Aktif proje için `project remote SLUG`, `git push SLUG --branch main --bootstrap` ve `project protect SLUG` ayrı önizleme ve yetki gerektirir.
+- Yalnız ZIP için `build SLUG --ref FULL_SHA`, statik doğrulanmış bir run için `build-mod RUN_ID --platform modrinth` kullan. Yayın hedefi ve loader matrisi yine mevcut doğrulama kurallarına tabidir.
+- `connections` yerel yapılandırma durumunu gösterir. `connections modrinth` ve `connections curseforge` o süreçte tanımlı kimlik bilgileriyle salt okunur bağlantı kontrolü yapar. İlk gerçek yayında mevcut değerleri yalnız yetkili çalışma oturumuna yükle. Kimlik bilgilerini komut argümanına, çıktıya veya Git dosyasına koyma.
+- Platform durumunu değişiklik yapmadan kontrol etmek için `preflight RUN_ID` kullan. `resume RUN_ID --preflight` yerel run kaydını da güncelleyebilir.

@@ -59,7 +59,7 @@ Bu kabulde Minecraft 26.3 ve Fabric 0.20.1 gerçek Java süreciyle izole fixture
 ## GitHub ve güvenlik
 
 - [Project Generator PR #11](https://github.com/Ketket-s-Datapacks/ketketdatapacks/pull/11) birleşmişti. [Foundation PR #12](https://github.com/Ketket-s-Datapacks/ketketdatapacks/pull/12) ve [Manager UI PR #13](https://github.com/Ketket-s-Datapacks/ketketdatapacks/pull/13) ayrı kapsamlarla, kullanıcı onayı ve exact-head CI sonrasında sırayla birleşti.
-- Kanonik portal `main` ve `origin/main` birlikte `8dc10f1` noktasında. Yerel dosyalar ve uzlaştırma dalları korundu. Önceki kanonik referans `phase-3.3/canonical-before-update` dalında saklandı. [Uzak main CI](https://github.com/Ketket-s-Datapacks/ketketdatapacks/actions/runs/48670759037).
+- Manager UI birleşmesinden sonra kanonik portal `main` ve `origin/main` birlikte `8dc10f1` noktasına getirildi. Yerel dosyalar ve uzlaştırma dalları korundu. Önceki kanonik referans `phase-3.3/canonical-before-update` dalında saklandı. [Uzak main CI](https://github.com/Ketket-s-Datapacks/ketketdatapacks/actions/runs/48670759037).
 - Sıkı `verify`, admin uygulaması, force-push ve silme yasağı doğrulandı. Onaylı ekran işlemleri kapsamı yeniden okur ve stale SHA/digest durumunda durur. Host, Origin, CSRF, loopback oturumu ve CLI allowlist sınırları korunur. Launcher’ın ayrı kontrol anahtarı yalnız Git dışındaki yerel durumda bulunur. Açılışta platforma otomatik sorgu yapılmaz.
 
 ## Uçtan uca kabul
@@ -72,8 +72,16 @@ Bu kabulde Minecraft 26.3 ve Fabric 0.20.1 gerçek Java süreciyle izole fixture
 
 Testlerden biri Windows’un sistem satır sonu ayarı yüzünden yeni Git checkout’unun temiz görünümünü bozabildiğini ortaya çıkardı. Yeni Generator checkout’larında Git satır sonu davranışı sabitlendi. Mevcut proje dosyaları yeniden biçimlendirilmedi.
 
-Tam otomatik paket ve son tarayıcı sonucu teslim öncesinde kaydedilir.
+### Kapanış doğrulaması
+
+Tam otomatik paket ayrı inceleme çalışma ağacında yeniden çalıştırıldı. Toplam **90 test**, **90 başarılı**, **0 başarısız**, **0 atlanan**. Python unittest paketi başarılı çıkış koduyla tamamlandı. Kapanışta uygulama kodu değiştirilmedi.
+
+Kanonik portal verileriyle Dashboard, Git Manager, Deploy Manager, Project Generator ve Release Manager ekranları 1440 piksel ve 390 piksel genişlikte geçti. Git ve deploy filtreleri, açık runtime seçenekleri ve tema geçişi çalıştı. Tarayıcıda JavaScript hatası veya açılışta dış istek görülmedi. Kayıtlı ekran görüntüleri yukarıdadır.
+
+Masaüstü kısayolunun hedefi ve çalışma dizini kanonik portalla, ikon yolu yerel marka ikonuyla eşleşti. Display Cases, FurniCraft ve Player Shops uzlaştırma dalları korundu.
 
 ## Kalan operasyonel koşullar
 
-Bu oturumda GitHub ve Discord yerel yapılandırması bulundu. Modrinth ve CurseForge kimlik bilgileri görünmedi. Bu platformlar hedeflenecekse ilk yetkili preflight’tan önce bağlantı doğrulanmalı. Canlı Modrinth/CurseForge upload ve gerçek Discord gönderimi bu kabulde uygulanmadı. RCON isteğe bağlı ve kapalı. Faz 3.3 kodu ayrı yerel dalda incelenebilir.
+Arşivde korunan önceki yapılandırma ayrı bir işlemde ve yalnız GET istekleriyle yeniden doğrulandı. Modrinth hesap erişimi ve iki pilot projede Owner üyeliği, CurseForge Core proje okumaları ve CurseForge Authors erişimi geçti. Yeni token oluşturulmadı. Canlı upload kapsamı bu okumalarla doğrulanmış sayılmaz.
+
+Varsayılan Studio oturumu bu Modrinth ve CurseForge değerlerini yüklemiyor. Bu platformlar seçildiğinde önce mevcut değerler yetkili çalışma oturumuna yüklenir ve `connections` ile ardından exact-run `preflight` çalıştırılır. Bir sonraki gerçek ürün güncellemesinde hedef, commit/tag ilişkisi, artifact özeti ve varsa JAR runtime matrisi onaya sunulur. Canlı ürün yayını veya gerçek Discord duyurusu yapılmadı. RCON ayarları ve mevcut dünyalar korundu.
