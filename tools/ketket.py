@@ -71,11 +71,32 @@ def git_commands(sub):
         action.add_argument("--batch-file", type=Path, help="Explicit JSON list of project, number, head and optional base.")
         action.add_argument("--method", choices=("merge", "squash", "rebase"), default="merge")
 
+def deploy_commands(sub):
+    deploy = sub.add_parser("deploy", help="Manage test-server datapack installations.")
+    commands = deploy.add_subparsers(dest="deploy_command", required=True)
+    for name in ("status", "install", "update", "adopt", "rollback", "recover", "reload"):
+        action = commands.add_parser(name)
+        action.set_defaults(all=False, ref=None)
+        if name in ("status", "update"):
+            action.add_argument("project", nargs="?")
+            action.add_argument("--all", action="store_true")
+        elif name != "reload":
+            action.add_argument("project")
+        if name in ("install", "update"):
+            action.add_argument("--ref", help="Deploy runtime from this local Git ref instead of the working tree.")
+        if name != "status":
+            mode = action.add_mutually_exclusive_group()
+            mode.add_argument("--dry-run", action="store_true", help="Preview only (the default).")
+            mode.add_argument("--apply", action="store_true", help="Apply the exact reviewed plan.")
+            action.add_argument("--authorize", help="Authorization digest returned by the preview.")
+
+
 def parser() -> Parser:
     commands = Parser(prog="ketket", description="Offline datapack release core")
     commands.add_argument("--json", action="store_true", help="Print one JSON response.")
     sub = commands.add_subparsers(dest="command", required=True)
     git_commands(sub)
+    deploy_commands(sub)
     release = sub.add_parser("release", help="Plan, prepare, or build an orchestrated release.")
     release.add_argument("project")
     release.add_argument("--ref", help="Build an existing local release commit.")
@@ -261,6 +282,9 @@ def dispatch(args) -> dict:
             return flow_status(job)
         return job
     registry = Registry(PORTAL)
+    if args.command == "deploy":
+        from deploy_manager import execute
+        return execute(registry, args)
     if args.command == "git":
         from git_manager import execute
 
