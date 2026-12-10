@@ -128,6 +128,7 @@ def parser() -> Parser:
     sub = commands.add_subparsers(dest="command", required=True)
     studio = sub.add_parser('studio', help='Start the local Development Center.')
     studio.add_argument('--port', type=int, default=8765, help='Use port 0 to select an available loopback port.')
+    studio.add_argument('--quiet-launch', action='store_true', help=argparse.SUPPRESS)
     git_commands(sub)
     deploy_commands(sub)
     project_commands(sub)
@@ -139,7 +140,8 @@ def parser() -> Parser:
     version.add_argument("--bump", action="store_true")
     release.add_argument("--notes-file", type=Path)
     release.add_argument("--minecraft", action="append")
-    release.add_argument("--target", choices=("github", "modrinth", "curseforge", "all"), default="all")
+    release.add_argument("--target", choices=("github", "modrinth", "curseforge", "all"), action="append",
+                         help="Repeat for selected platforms. Omit or use all for every configured platform.")
     release.add_argument("--type", choices=("datapack", "mod", "all"), default="all")
     release.add_argument("--loader", choices=("fabric", "forge", "neoforge", "quilt"), action="append")
     release.add_argument("--dry-run", action="store_true")
@@ -153,6 +155,17 @@ def parser() -> Parser:
     tag.add_argument("--authorize")
     connections = sub.add_parser("connections", help="Inspect or explicitly check configured service connections.")
     connections.add_argument("service", choices=("github", "modrinth", "curseforge", "discord"), nargs="?")
+    runtime = sub.add_parser("runtime", help="Preview or run a SHA-bound isolated Minecraft test.")
+    runtime.add_argument("run_id")
+    runtime.add_argument("--artifact", required=True)
+    runtime.add_argument("--loader", choices=("fabric", "forge", "neoforge", "quilt"), required=True)
+    runtime.add_argument("--minecraft", choices=("26.3", "26.4"), required=True)
+    runtime.add_argument("--historical-version", choices=("1.0.0", "1.0.1"))
+    runtime.add_argument("--accept-eula", action="store_true")
+    runtime_mode = runtime.add_mutually_exclusive_group()
+    runtime_mode.add_argument("--dry-run", action="store_true")
+    runtime_mode.add_argument("--apply", action="store_true")
+    runtime.add_argument("--authorize")
     clean = sub.add_parser("clean", help="Preview cleanup or remove only verified public copies.")
     clean.add_argument("run_id")
     clean.add_argument("--apply", action="store_true", help="Explicitly remove allowed temporary ZIP/JAR files.")
@@ -351,6 +364,10 @@ def dispatch(args) -> dict:
         from studio.connections import connections
 
         return connections(registry, args.service)
+    if args.command == "runtime":
+        from runtime_manager import runtime
+
+        return runtime(runs, registry, args)
     if args.command == "release-tag":
         from release_tag import product_tag
 
@@ -445,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
                     raise ReleaseError("usage", "Start Studio without --json and open its local link.")
                 from studio.server import serve
 
-                serve(PORTAL, selected.port)
+                serve(PORTAL, selected.port, quiet=selected.quiet_launch)
                 return 0
             output = dispatch(selected)
         result["result"] = output

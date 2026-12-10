@@ -49,26 +49,35 @@ def main():
     parser.add_argument("--historical-version", choices=("1.0.0", "1.0.1"), required=True)
     parser.add_argument("--java", type=Path, required=True)
     parser.add_argument("--accept-eula", action="store_true")
-    args = parser.parse_args()
+    result = upgrade(parser.parse_args())
+    print(json.dumps(result))
+    return 0 if result["status"] == "passed" else 1
+
+
+def upgrade(args):
     profile = PROFILES.get((args.loader, args.minecraft))
     if not profile or not args.accept_eula or not args.java.is_file():
-        parser.error("Provide Java, EULA acceptance and a supported loader/Minecraft pair.")
+        raise ReleaseError("runtime_environment_required", "Provide Java, EULA acceptance and a supported loader/Minecraft pair.")
     historical = json.loads((ROOT / "historical.json").read_text(encoding="utf-8"))
     key = f"{args.platform}:{args.historical_version}"
     old = historical.get(key)
     if not old or args.minecraft not in old["games"] or args.loader not in old["loaders"]:
-        parser.error("No historical artifact evidence for this platform, Minecraft version and loader.")
+        raise ReleaseError("historical_artifact_unavailable", "No historical evidence for this target and loader pair.")
     runs = Runs(PORTAL)
     job = runs.load(args.run_id)
     if job["project_slug"] != "expanded-villager-trades":
-        parser.error("Use an Expanded Villager Trades run.")
-    (artifact,) = [a for a in job["artifacts"] if a["platform"] == args.platform
-                  and args.minecraft in a.get("loader_minecraft", {}).get(args.loader, [])]
+        raise ReleaseError("historical_project_unsupported", "Use an Expanded Villager Trades run.")
+    candidates = [a for a in job["artifacts"] if a["platform"] == args.platform
+                  and args.minecraft in a.get("loader_minecraft", {}).get(args.loader, [])
+                  and getattr(args, "artifact", None) in (None, a["name"])]
+    if len(candidates) != 1:
+        raise ReleaseError("runtime_artifact_required", "Select the verified JAR for this upgrade pair.")
+    artifact, = candidates
     old_jar = confined(PORTAL, ROOT / old["file"])
     new_jar = confined(PORTAL, runs.directory(args.run_id) / artifact["name"])
     if (artifact["verification_status"] != "verified" or file_digest(new_jar) != artifact["sha256"]
             or file_digest(old_jar) != old["sha256"]):
-        parser.error("The historical or new JAR does not match its recorded SHA-256.")
+        raise ReleaseError("artifact_hash_mismatch", "The historical or new JAR differs from its recorded SHA-256.")
     project = Registry(PORTAL).resolve(job["project_slug"])
     target = variant(project, job, args.platform, artifact["loader_minecraft"], artifact["variant_id"])
     old_id, old_version, old_homepage = metadata(old_jar, args.loader)
@@ -77,7 +86,7 @@ def main():
     if (target.platform_project_id != old["project_id"] or target.mod_id != old_id or old_id != new_id
             or old_version != args.historical_version or new_version != job["product_version"]
             or version(old_version) > version(new_version)):
-        parser.error("Mod identity, destination project or embedded version does not match the upgrade.")
+        raise ReleaseError("historical_identity_mismatch", "Mod identity, destination project or embedded version differs.")
     directory = Path(tempfile.mkdtemp(prefix=f"{args.platform}-{args.loader}-{args.minecraft}-", dir=ROOT))
     (directory / "mods").mkdir()
     seed(directory, args.loader, args.minecraft, profile)
@@ -104,8 +113,9 @@ def main():
         result["preserved"] = baseline == after["saved_offers"]
     result["status"] = "passed" if result.get("preserved") and boot_passes(result["after"], args.minecraft) else "failed"
     write_atomic(directory / "upgrade-evidence.json", (json.dumps(result, indent=2) + "\n").encode("utf-8"))
-    print(json.dumps({k: v for k, v in result.items() if k not in ("before", "after")}))
-    return 0 if result["status"] == "passed" else 1
+    return {k: v for k, v in result.items() if k not in ("before", "after")} | {
+        "reference": (directory / "upgrade-evidence.json").relative_to(PORTAL).as_posix(),
+        "logs": [p.relative_to(PORTAL).as_posix() for p in sorted(directory.glob("*.log"))]}
 
 
 if __name__ == "__main__":

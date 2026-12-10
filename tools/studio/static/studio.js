@@ -201,6 +201,9 @@ function dashboard(data) {
   return append(element("div"),
     intro("Dashboard", "Local project health, deployments and release work.", append(element("div", "actions"), out, refresh)),
     metrics,
+    append(element("div", "filters manager-tabs"),
+      link("Review Git changes", "#git"), link("Inspect test installs", "#deploy"),
+      link("Prepare a release", "#release"), link("Create a project", "#new")),
     append(element("div", "grid"),
       append(element("div", "stack"),
         panel("Repositories", "Local worktrees and tracking refs", repositories.length ?

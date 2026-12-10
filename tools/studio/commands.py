@@ -206,15 +206,21 @@ def generator(registry, action, params):
 
 def release(registry, action, params):
     if action in ("plan", "prepare", "build"):
-        keys(params, ("project",), ("version", "bump", "minecraft", "notes", "target", "type", "loaders", "ref"))
+        keys(params, ("project",), ("version", "bump", "minecraft", "notes", "target", "targets", "type", "loaders", "ref"))
         slug = project(registry, params["project"])
         args = ["release", slug]
-        target = choice(params.get("target", "all"), ("all", "github", "modrinth", "curseforge"))
         kind = choice(params.get("type", "all"), ("all", "datapack", "mod"))
+        require(not ({"target", "targets"} <= params.keys()))
+        if "targets" in params:
+            targets = values(params["targets"], lambda v: choice(v, ("github", "modrinth", "curseforge")), 3)
+        else:
+            targets = [choice(params.get("target", "all"), ("all", "github", "modrinth", "curseforge"))]
         p = registry.resolve(slug)
-        require(target == "all" or target in p.targets or kind != "datapack" and bool(p.mod.get(target)))
-        require(kind != "mod" or bool(p.mod.get("id")))
-        args += ["--target", target, "--type", kind]
+        mods = {v for v in ("modrinth", "curseforge") if p.mod.get("id") and p.mod.get(v)}
+        allowed = (set(p.targets) if kind != "mod" else set()) | (mods if kind != "datapack" else set())
+        require(bool(allowed) and (targets == ["all"] or set(targets) <= allowed))
+        args.extend(x for target in targets for x in ("--target", target))
+        args += ["--type", kind]
         require(not ({"version", "bump"} <= set(params)))
         require("ref" not in params or not ({"version", "bump", "notes"} & set(params)))
         optional(args, params, "version", "--version", checked_version)
@@ -237,6 +243,19 @@ def release(registry, action, params):
         require(action != "prepare" or "ref" not in params and bool(notes) and bool({"version", "bump"} & set(params)))
         require(action != "build" or "ref" in params)
         return planned(preview, args, input_data=notes)
+    if action in ("runtime-plan", "runtime"):
+        keys(params, ("run_id", "artifact", "loader", "minecraft"), ("historical", "accept_eula"))
+        filename = text(params["artifact"], 200)
+        require(filename.endswith(".jar") and not any(c in filename for c in ("/", "\\", ":")))
+        args = ["runtime", run(params["run_id"]), "--artifact=" + filename, "--loader",
+                choice(params["loader"], ("fabric", "forge", "neoforge", "quilt")),
+                "--minecraft", choice(params["minecraft"], FORMAT_VERSIONS)]
+        optional(args, params, "historical", "--historical-version", lambda v: choice(v, ("1.0.0", "1.0.1")))
+        if action == "runtime-plan":
+            require("accept_eula" not in params)
+            return read(*args, "--dry-run")
+        require(params.get("accept_eula") is True)
+        return native(*args, "--accept-eula")
     require(action in ("status", "resume", "verify", "preflight", "publish", "clean", "tag", "push-tag"))
     optional_fields = {"resume": ("ref",), "publish": ("announce",)}.get(action, ())
     keys(params, ("run_id",), optional_fields)

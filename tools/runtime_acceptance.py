@@ -81,7 +81,8 @@ def seed(directory, loader, mc, profile):
         shutil.copy2(ROOT / f"fabric-api-{mc}.jar", directory / "mods")
 
 
-def probe(directory, java, profile, mod_id, *, upgrade_phase=None, load_function=True):
+def probe(directory, java, profile, mod_id, *, upgrade_phase=None, load_function=True,
+          function_name="expanded_villager_trades:load", trade_test=True):
     config = ("server-ip=127.0.0.1\nserver-port=0\nenable-status=false\n"
               "enable-query=false\nenable-rcon=false\nonline-mode=false\n"
               "level-name=runtime-world\nlevel-type=minecraft:flat\n"
@@ -101,7 +102,7 @@ def probe(directory, java, profile, mod_id, *, upgrade_phase=None, load_function
             (directory / f"trade-probe{suffix}.log").open("w", encoding="utf-8") as debug_log:
         process = subprocess.Popen(
             [str(java), "-Xms384m", "-Xmx1024m", "-Djava.awt.headless=true",
-             "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:0",
+             *(("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:0",) if trade_test else ()),
              *profile[1:], "nogui"], cwd=directory,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
             encoding="utf-8", errors="replace",
@@ -127,7 +128,14 @@ def probe(directory, java, profile, mod_id, *, upgrade_phase=None, load_function
         debugger = None
         try:
             startup = until(events, observed, lambda line: bool(re.search(r'Done \([\d.]+s\)!', line)), 150)
-            if startup:
+            if startup and not trade_test:
+                command("datapack list enabled")
+                command(f"function {function_name}")
+                command("say KETKET_PROBE_END")
+                until(events, observed, lambda line: "[Server] KETKET_PROBE_END" in line, 30)
+                function = any(function_name in line and re.search(r'execut|running', line, re.I) for line in observed)
+                pack_list = next((line.strip() for line in observed if "data pack(s) enabled" in line), None)
+            elif startup:
                 command("datapack list enabled")
                 if load_function:
                     command("function expanded_villager_trades:load")
@@ -239,40 +247,57 @@ def main():
     parser.add_argument("--minecraft", choices=("26.3", "26.4"), required=True)
     parser.add_argument("--java", type=Path, required=True)
     parser.add_argument("--accept-eula", action="store_true", help="Accept the Minecraft EULA for this disposable instance.")
-    args = parser.parse_args()
+    evidence = accept(parser.parse_args())
+    print(json.dumps(evidence))
+    return 0 if evidence["status"] == "passed" else 1
+
+
+def accept(args):
+    from release_source import Registry
+
     pair = args.loader, args.minecraft
     if not args.accept_eula or pair not in PROFILES or not args.java.is_file():
-        parser.error("Provide Java, EULA acceptance and a supported loader/Minecraft pair.")
+        raise ReleaseError("runtime_environment_required", "Provide Java, EULA acceptance and a supported loader/Minecraft pair.")
     runs = Runs(PORTAL)
     job = runs.load(args.run_id)
-    if job["project_slug"] != "expanded-villager-trades":
-        parser.error("Use an Expanded Villager Trades run.")
+    project = Registry(PORTAL).resolve(job["project_slug"])
     candidates = [a for a in job["artifacts"] if a["platform"] == args.platform
-                  and args.minecraft in a.get("loader_minecraft", {}).get(args.loader, [])]
+                  and args.minecraft in a.get("loader_minecraft", {}).get(args.loader, [])
+                  and getattr(args, "artifact", None) in (None, a["name"])]
     if len(candidates) != 1 or candidates[0]["verification_status"] != "verified":
-        parser.error("A unique, statically verified JAR is required for this pair.")
+        raise ReleaseError("runtime_artifact_required", "Select a statically verified JAR for this pair.")
     artifact = candidates[0]
     jar = confined(PORTAL, runs.directory(args.run_id) / artifact["name"])
     if file_digest(jar) != artifact["sha256"]:
-        parser.error("JAR hash differs from the recorded artifact.")
+        raise ReleaseError("artifact_hash_mismatch", "JAR hash differs from the recorded artifact.")
     confined(PORTAL, ROOT).mkdir(exist_ok=True)
     profile = PROFILES[pair]
-    directory = Path(tempfile.mkdtemp(prefix=f"{args.platform}-{args.loader}-{args.minecraft}-", dir=ROOT))
-    (directory / "mods").mkdir()
-    shutil.copy2(jar, directory / "mods" / jar.name)
+    evidence_root = confined(PORTAL, ROOT / "accepted-evidence")
+    evidence_root.mkdir(exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix=f"{args.platform}-{args.loader}-{args.minecraft}-", dir=evidence_root))
     evidence = {
         "run_id": args.run_id, "artifact": jar.name, "sha256": artifact["sha256"],
         "platform": args.platform, "loader": args.loader, "loader_version": profile[0],
         "minecraft": args.minecraft, "reference": directory.relative_to(PORTAL).as_posix(),
     }
     try:
-        seed(directory, args.loader, args.minecraft, profile)
-        result = probe(directory, args.java.resolve(), profile, artifact["mod_id"])
-        passed = (result["startup"] and result["game_version"] == args.minecraft and result["mod_loaded"] and result["function"]
-                  and result["trade"] and result["trade_probe_attached"]
-                  and result["registry_errors"] == 0
-                  and result["process_exit"] == 0)
-        evidence.update(result, status="passed" if passed else "failed")
+        with tempfile.TemporaryDirectory(prefix="instance-", dir=ROOT) as instance:
+            scratch = Path(instance)
+            (scratch / "mods").mkdir()
+            shutil.copy2(jar, scratch / "mods" / jar.name)
+            try:
+                seed(scratch, args.loader, args.minecraft, profile)
+                trade_test = project.slug == "expanded-villager-trades"
+                result = probe(scratch, args.java.resolve(), profile, artifact["mod_id"],
+                               function_name=f"{project.namespace}:load", trade_test=trade_test)
+                passed = (result["startup"] and result["game_version"] == args.minecraft
+                          and result["mod_loaded"] and result["function"]
+                          and (not trade_test or result["trade"] and result["trade_probe_attached"])
+                          and result["registry_errors"] == 0 and result["process_exit"] == 0)
+                evidence.update(result, status="passed" if passed else "failed")
+            finally:
+                for log in scratch.glob("*.log"):
+                    shutil.copy2(log, directory / log.name)
     except (OSError, RuntimeError) as exc:
         evidence.update(status="blocked", error=str(exc))
     path = directory / "evidence.json"
@@ -297,8 +322,9 @@ def main():
                            for loader in artifact["loaders"])
             artifact["runtime_status"] = "passed" if complete else "partial"
             runs.record(job)
-    print(json.dumps(evidence))
-    return 0 if evidence["status"] == "passed" else 1
+    evidence["reference"] = path.relative_to(PORTAL).as_posix()
+    evidence["logs"] = [p.relative_to(PORTAL).as_posix() for p in sorted(directory.glob("*.log"))]
+    return evidence
 
 
 if __name__ == "__main__":

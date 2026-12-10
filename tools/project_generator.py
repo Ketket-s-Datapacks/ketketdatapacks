@@ -264,7 +264,10 @@ def create(registry, args):
                 raise ReleaseError("project_git_init_failed", "Local Git initialization did not complete.") from None
             if result.returncode:
                 raise ReleaseError("project_git_init_failed", "Local Git initialization did not complete.")
-            verified_project(local_project(registry, data["slug"], registered=False, path=stage), generated=True)
+            created = local_project(registry, data["slug"], registered=False, path=stage)
+            # Keep checkout bytes consistent with the Release Core's isolated Git configuration.
+            git_checkout(created).call("config", "--local", "core.autocrlf", "false")
+            verified_project(created, generated=True)
             check_collision(Registry(registry.portal), data, exempt=stage)
             if target.exists():
                 raise ReleaseError("project_collision", "The selected project directory already exists.")

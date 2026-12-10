@@ -7,10 +7,12 @@ from pathlib import Path
 import re
 import secrets
 import socket
-from threading import Lock
+from threading import Lock, Thread
 from time import monotonic
 
 from release_source import Registry, ReleaseError
+from deploy_store import safe
+from release_zip import file_lock, write_atomic
 from studio.inventory import Inventory, image
 from studio.operations import ApiError, Cli, Jobs
 from studio.commands import operation
@@ -36,6 +38,9 @@ class Studio(ThreadingHTTPServer):
         self.host_header = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host_header}"
         self.ticket = secrets.token_urlsafe(32)
+        self.ticket_expiry = monotonic() + 300
+        self.control_secret = secrets.token_hex(32)
+        self.stopping = False
         self.session = self.csrf = None
         self.expires = 0
         self.auth_lock = Lock()
@@ -58,14 +63,24 @@ class Studio(ThreadingHTTPServer):
     def launch_url(self):
         return f"{self.origin}/#launch={self.ticket}"
 
+    def renew(self):
+        with self.auth_lock:
+            self.ticket = secrets.token_urlsafe(32)
+            self.ticket_expiry = monotonic() + 300
+            return self.launch_url
+
     def authenticate(self, request, data=None):
         with self.auth_lock:
             if data is not None:
                 supplied = data.get("launch")
                 if (set(data) != {"launch"} or not self.ticket or not isinstance(supplied, str)
+                        or monotonic() >= self.ticket_expiry
                         or not supplied.isascii() or not hmac.compare_digest(supplied, self.ticket)):
                     raise ApiError(403, "invalid_launch", "Open the one-time Studio link printed by the local CLI.")
-                self.session, self.csrf, self.expires = secrets.token_hex(32), secrets.token_hex(32), monotonic() + 43200
+                # Reopening the same browser preserves its queued jobs and approval context.
+                if request.cookie() != self.session or self.session is None or monotonic() >= self.expires:
+                    self.session, self.csrf = secrets.token_hex(32), secrets.token_hex(32)
+                self.expires = monotonic() + 43200
                 self.ticket = None
                 return self.session
             session = request.cookie()
@@ -98,8 +113,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_route(self):
         try:
-            self.validate_headers()
             path = self.path
+            if path in ("/local/launcher/session", "/local/launcher/stop"):
+                self.local_control(path)
+                return
+            self.validate_headers()
             if self.command == "GET" and path in STATIC:
                 name, mime = STATIC[path]
                 self.response(200, (Path(__file__).parent / "static" / name).read_bytes(), mime)
@@ -115,6 +133,27 @@ class Handler(BaseHTTPRequestHandler):
             self.json(exc.status, {"error": {"code": exc.code, "message": str(exc)}})
         except (ReleaseError, OSError):
             self.json(503, {"error": {"code": "local_data_unavailable", "message": "Local workspace data could not be read."}})
+
+    def local_control(self, path):
+        studio = self.server
+        credentials = self.headers.get_all("X-Ketket-Control", [])
+        if (self.command != "POST" or self.headers.get_all("Host") != [studio.host_header]
+                or self.headers.get("Origin") is not None or self.headers.get("Sec-Fetch-Site") is not None
+                or len(credentials) != 1 or not credentials[0].isascii()
+                or not hmac.compare_digest(studio.control_secret, credentials[0])):
+            raise ApiError(403, "launcher_control_rejected", "Launch control requires local launcher authentication.")
+        if path.endswith("/session"):
+            if studio.stopping:
+                raise ApiError(409, "studio_stopping", "Wait for Studio to stop before reopening it.")
+            self.json(200, {"url": studio.renew()})
+            return
+        with studio.jobs.lock:
+            if any(job["state"] in ("queued", "running") for job in studio.jobs.items.values()):
+                raise ApiError(409, "studio_busy", "Wait for the running jobs before closing Studio.")
+            studio.stopping = True
+            studio.jobs.stopping = True
+        self.json(200, {"status": "stopping"})
+        Thread(target=studio.shutdown, daemon=True).start()
 
     def validate_headers(self):
         if self.headers.get_all("Host") != [self.server.host_header]:
@@ -224,15 +263,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
 
-def serve(portal, port):
+def serve(portal, port, *, quiet=False):
     if not 0 <= port <= 65535:
         raise ReleaseError("studio_invalid_port", "Use a port between 0 and 65535. Port 0 selects a free local port.")
+    folder = safe(portal / ".local")
+    folder.mkdir(exist_ok=True)
+    state = safe(folder / "studio-instance.json")
     try:
-        with Studio(portal, port, announce=lambda line: print(line, flush=True)) as studio:
-            print(f"Open this one-time local link in your browser:\n{studio.launch_url}", flush=True)
+        with file_lock(safe(folder / "studio-instance.lock"), "studio_already_running"), Studio(portal, port) as studio:
+            write_atomic(state, json.dumps({"port": studio.server_port, "control": studio.control_secret}).encode())
             try:
+                if not quiet:
+                    print(f"Open this one-time local link in your browser:\n{studio.launch_url}", flush=True)
                 studio.serve_forever()
             except KeyboardInterrupt:
                 pass
+            finally:
+                state.unlink(missing_ok=True)
     except OSError:
         raise ReleaseError("studio_bind_failed", "Studio could not bind to that loopback port. Try --port 0.") from None
