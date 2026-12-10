@@ -29,8 +29,9 @@
         "curseforge_slug": "better-cauldrons"
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "better-hanging-signs": {
@@ -47,8 +48,9 @@
         "curseforge_slug": "better-hanging-signs"
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "crops-drop-xp": {
@@ -58,6 +60,11 @@
       "publish": {
         "modrinth": "H0kWfQWJ",
         "curseforge": 1849397
+      },
+      "publish_owners": {
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "mannequins": {
@@ -68,8 +75,9 @@
         "curseforge": 1849349
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "display-cases": {
@@ -81,8 +89,9 @@
         "curseforge": 1849328
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "easy-coords": {
@@ -94,8 +103,9 @@
         "curseforge": 1849333
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "expanded-villager-trades": {
@@ -109,6 +119,11 @@
         "curseforge": 1862394,
         "id": "expanded_villager_trades",
         "curseforge_slug": "expanded-villager-trades"
+      },
+      "publish_owners": {
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "furnicraft": {
@@ -119,8 +134,9 @@
         "curseforge": 1290161
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "graves": {
@@ -131,8 +147,9 @@
         "curseforge": 1849294
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "mobs-sit-cushions": {
@@ -142,6 +159,11 @@
       "publish": {
         "modrinth": "Mt0NYKX2",
         "curseforge": 1849389
+      },
+      "publish_owners": {
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "player-shops": {
@@ -153,8 +175,9 @@
         "curseforge": 1294176
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "quick-shulker-boxes": {
@@ -166,8 +189,9 @@
         "curseforge": 1315785
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "silk-fortune-switch": {
@@ -184,8 +208,9 @@
         "curseforge_slug": "silk-fortune-switch"
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "stackraft": {
@@ -194,6 +219,11 @@
       "publish": {
         "modrinth": "F0Oybff4",
         "curseforge": 1849352
+      },
+      "publish_owners": {
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "totem-refill": {
@@ -205,8 +235,9 @@
         "curseforge": 1849338
       },
       "publish_owners": {
-        "github": "actions",
-        "modrinth": "actions"
+        "curseforge": "local",
+        "modrinth": "local",
+        "github": "local"
       }
     },
     "wolf-backpack": {
@@ -215,6 +246,11 @@
       "publish": {
         "modrinth": "dN5XgYFn",
         "curseforge": 1849383
+      },
+      "publish_owners": {
+        "github": "local",
+        "modrinth": "local",
+        "curseforge": "local"
       }
     }
   },
