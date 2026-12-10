@@ -58,16 +58,22 @@ class Scope:
     slug: str
     repository: str
     path: Path
+    local_only: bool = False
 
 
-def resolve(registry, slug):
+def resolve(registry, slug, *, allow_development=False):
     if slug == "portal":
         organization = registry.data.get("organization")
         if not isinstance(organization, str) or not IDENTIFIER.fullmatch(organization.lower()):
             raise ReleaseError("invalid_registry", "Set the portal organization in projects.json.")
         return Scope(slug, f"{organization}/ketketdatapacks", registry.portal)
-    p = registry.resolve(slug)
-    return Scope(slug, f"{p.organization}/{p.repository}", p.checkout)
+    if allow_development and slug not in registry.entries:
+        from project_local import local_project
+
+        p = local_project(registry, slug)
+    else:
+        p = registry.resolve(slug)
+    return Scope(slug, f"{p.organization}/{p.repository}", p.checkout, p.local_development)
 
 
 class Checkout:
@@ -243,7 +249,7 @@ def commit_selection(repo, paths):
 
 def commit_files(repo, args):
     branch = branch_name(args.branch)
-    if repo.branch() != branch or not repo.ref("HEAD"):
+    if repo.branch() != branch:
         raise ReleaseError("checkout_branch_mismatch", "Check out the requested branch before committing.")
     repo.ensure_idle()
     if not args.message.strip():
@@ -292,30 +298,54 @@ def push_branch(repo, github, args):
     source = branch_name(args.branch)
     target = branch_name(args.to or source)
     desc = github.repository(repo.scope.repository)
-    if target == desc["default_branch"]:
+    bootstrap = getattr(args, "bootstrap", False)
+    if target == desc["default_branch"] and not bootstrap:
         raise ReleaseError("push_to_default_branch", "Push a review branch and merge through its pull request.")
     head = repo.ref("refs/heads/" + source)
     if not head:
         raise ReleaseError("missing_ref", "The selected local review branch does not exist.")
     heads = repo.remote_heads()
+    if bootstrap:
+        from publish_platforms import Platforms
+
+        workflow = repo.call("show", f"{head}:.github/workflows/verify.yml", optional=True)
+        descriptor = repo.call("show", f"{head}:.ketket-project.json", optional=True)
+        if (target != "main" or source != target or desc["default_branch"] != target or desc.get("private") is not True
+                or repo.call("ls-remote", "origin", network=True) or not descriptor or not workflow
+                or not Platforms.verification_workflow(workflow.decode("utf-8"))):
+            raise ReleaseError("bootstrap_scope_invalid", "Bootstrap requires a verified generated commit and an empty private main.")
+        try:
+            data = json.loads(descriptor)
+        except ValueError:
+            raise ReleaseError("bootstrap_scope_invalid", "The committed project descriptor is invalid.") from None
+        if (not isinstance(data, dict) or data.get("schema_version") != 1
+                or data.get("registered") is not True or data.get("slug") != repo.scope.slug
+                or f"{data.get('organization')}/{data.get('repository')}" != repo.scope.repository):
+            raise ReleaseError("bootstrap_scope_invalid", "The generated commit does not identify this repository.")
     remote = heads.get(target)
     if remote and repo.relation(head, remote)["relationship"] not in ("equal", "ahead"):
         raise ReleaseError("non_fast_forward", "Fetch and review the destination branch before pushing.")
     known = {oid for oid in heads.values() if repo.ref(oid)}
     base = heads.get(desc["default_branch"])
-    if not base or base not in known:
+    if not bootstrap and (not base or base not in known):
         raise ReleaseError("push_base_unavailable", "Fetch the remote default branch before validating push scope.")
     commits = outgoing(repo, head, known)
     # When a commit is already public on a different branch, still validate the review delta against the default branch.
     outgoing(repo, head, {base, remote} & known)
     scope = {"operation": "push", "repository": repo.scope.repository, "source_branch": source,
              "target_branch": target, "head": head, "remote_head": remote, "default_head": base, "commits": commits}
+    if bootstrap:
+        scope["bootstrap"] = True
     approval = authorize(args, scope)
     if not args.apply:
         return scope | {"status": "preview", "authorization": approval, "next_action": "review_push_scope"}
     if remote != head:
-        repo.call("-c", "remote.origin.mirror=false", "push", "--no-follow-tags", "--recurse-submodules=no", "origin",
-                  f"{head}:refs/heads/{target}", network=True)
+        if bootstrap and repo.call("ls-remote", "origin", network=True):
+            raise ReleaseError("bootstrap_scope_invalid", "The remote is no longer empty.")
+        repo.call("-c", "remote.origin.mirror=false", "push", "--no-follow-tags", "--recurse-submodules=no",
+                  "origin", f"{head}:refs/heads/{target}", network=True)
+        if bootstrap:
+            repo.call("branch", "--set-upstream-to=origin/main", "main")
     if repo.remote_heads().get(target) != head:
         raise ReleaseError("push_unconfirmed", "Check the destination SHA before trying again.")
-    return scope | {"status": "pushed" if remote != head else "up_to_date", "next_action": "preview_pull_request"}
+    return scope | {"status": "pushed" if remote != head else "up_to_date", "next_action": "verify_and_protect_main" if bootstrap else "preview_pull_request"}

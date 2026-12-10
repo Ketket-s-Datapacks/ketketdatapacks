@@ -104,6 +104,7 @@ class Project:
     targets: dict
     mod: dict
     publish_owners: dict
+    local_development: bool = False
 
     @property
     def load_path(self) -> str:
@@ -206,6 +207,8 @@ class Git:
         if not root or Path(root.decode().strip()).resolve() != self.root:
             raise ReleaseError("invalid_checkout", f"{project.slug}: source must be the root of its own Git checkout.")
         remote = self.call("config", "--get", "remote.origin.url", optional=True)
+        if project.local_development and not remote:
+            return
         match = GITHUB.fullmatch(remote.decode().strip()) if remote else None
         expected = (project.organization.casefold(), project.repository.casefold())
         if not match or (match[1].casefold(), match[2].removesuffix(".git").casefold()) != expected:

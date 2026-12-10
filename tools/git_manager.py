@@ -18,12 +18,13 @@ def repository_rows(registry, github, args):
 
     def inspect(slug):
         try:
-            scope = resolve(registry, slug)
-            repo = Checkout(scope)
+            scope = resolve(registry, slug, allow_development=args.git_command == "status" and not args.all)
+            repo = Checkout(scope, validate_origin=not scope.local_only)
             if args.git_command == "sync":
                 return synchronize(repo, args)
-            row = local_status(repo, None if args.local else repo.remote_heads())
-            if not args.local:
+            local = args.local or scope.local_only
+            row = local_status(repo, None if local else repo.remote_heads())
+            if not local:
                 try:
                     details = github.repository(scope.repository)
                     row["default_branch"] = details["default_branch"]
@@ -52,10 +53,10 @@ def execute(registry, args, github=None):
         return repository_rows(registry, github, args)
     if command in ("merge", "auto-merge"):
         return merge_requests(registry, github, args)
-    scope = resolve(registry, args.project)
+    scope = resolve(registry, args.project, allow_development=command == "commit")
     if command == "pr":
         return create_pr(github, scope, args)
-    repo = Checkout(scope)
+    repo = Checkout(scope, validate_origin=not scope.local_only)
     if command == "commit":
         return commit_files(repo, args)
     return push_branch(repo, github, args)

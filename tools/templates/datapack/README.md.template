@@ -1,0 +1,19 @@
+# ${name}
+
+${description}
+
+## Compatibility
+
+Minecraft Java Edition ${minecraft}.
+
+## Installation
+
+Place the datapack in the world's datapacks directory. Enable it through the Minecraft console if needed.
+
+## Development
+
+The pack uses the `${namespace}` namespace. Its load function reports the current version.
+
+## License
+
+${license}. See [LICENSE](LICENSE).

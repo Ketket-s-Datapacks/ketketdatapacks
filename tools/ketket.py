@@ -57,6 +57,7 @@ def git_commands(sub):
         action.add_argument("--branch", required=True)
     commit.add_argument("--file", action="append", required=True)
     commit.add_argument("--message", required=True)
+    push.add_argument("--bootstrap", action="store_true", help="Initialize an empty private generated repository.")
     push.add_argument("--to", help="Explicit destination branch, defaults to --branch.")
     pr.add_argument("--number", type=int)
     pr.add_argument("--head")
@@ -70,6 +71,7 @@ def git_commands(sub):
         action.add_argument("--base")
         action.add_argument("--batch-file", type=Path, help="Explicit JSON list of project, number, head and optional base.")
         action.add_argument("--method", choices=("merge", "squash", "rebase"), default="merge")
+
 
 def deploy_commands(sub):
     deploy = sub.add_parser("deploy", help="Manage test-server datapack installations.")
@@ -91,12 +93,33 @@ def deploy_commands(sub):
             action.add_argument("--authorize", help="Authorization digest returned by the preview.")
 
 
+def project_commands(sub):
+    projects = sub.add_parser("project", help="Create and manage local datapack projects.")
+    commands = projects.add_subparsers(dest="project_command", required=True)
+    create = commands.add_parser("create", help="Scaffold an isolated development project.")
+    create.add_argument("--config", type=Path)
+    for arg in ("name", "slug", "namespace", "description", "version", "license", "status"):
+        create.add_argument("--" + arg)
+    create.add_argument("--minecraft", action="append")
+    create.add_argument("--tag", action="append", dest="tags")
+    create.add_argument("--mod", action=argparse.BooleanOptionalAction, default=None)
+    create.add_argument("--dry-run", action="store_true")
+    for name in ("validate", "register", "activate", "remote", "protect"):
+        action = commands.add_parser(name)
+        action.add_argument("project")
+        if name in ("activate", "remote", "protect"):
+            mode = action.add_mutually_exclusive_group()
+            mode.add_argument("--dry-run", action="store_true")
+            mode.add_argument("--apply", action="store_true")
+            action.add_argument("--authorize")
+
 def parser() -> Parser:
     commands = Parser(prog="ketket", description="Offline datapack release core")
     commands.add_argument("--json", action="store_true", help="Print one JSON response.")
     sub = commands.add_subparsers(dest="command", required=True)
     git_commands(sub)
     deploy_commands(sub)
+    project_commands(sub)
     release = sub.add_parser("release", help="Plan, prepare, or build an orchestrated release.")
     release.add_argument("project")
     release.add_argument("--ref", help="Build an existing local release commit.")
@@ -282,13 +305,27 @@ def dispatch(args) -> dict:
             return flow_status(job)
         return job
     registry = Registry(PORTAL)
-    if args.command == "deploy":
-        from deploy_manager import execute
-        return execute(registry, args)
     if args.command == "git":
         from git_manager import execute
 
         return execute(registry, args)
+    if args.command == "deploy":
+        from deploy_manager import execute
+
+        return execute(registry, args)
+    if args.command == "project":
+        from project_generator import activate, create, inspect, register
+
+        operation = args.project_command
+        if operation == "create":
+            return create(registry, args)
+        if operation == "activate":
+            return activate(registry, args)
+        if operation in ("remote", "protect"):
+            from project_remote import execute
+
+            return execute(registry, args)
+        return register(registry, args.project) if operation == "register" else inspect(registry, args.project)
     if args.command == "release":
         from release_flow import release
 

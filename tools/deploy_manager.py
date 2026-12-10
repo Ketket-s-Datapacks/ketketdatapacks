@@ -62,7 +62,7 @@ class Server:
     props: dict
 
     @classmethod
-    def load(cls, registry):
+    def load(cls, registry, development_projects=()):
         config = safe(registry.portal / ".local" / "deploy.json")
         if not config.is_file():
             raise ReleaseError("deploy_config_missing", "Configure the single test server in .local/deploy.json.")
@@ -90,6 +90,7 @@ class Server:
         if not isinstance(names, dict) or set(names) - registry.entries.keys():
             raise ReleaseError("invalid_deploy_targets", "Map only active project slugs to folder names.")
         normalized = {slug: basename(names.get(slug, slug)) for slug in registry.entries}
+        normalized.update({p.slug: basename(f"beta-{p.slug}") for p in development_projects})
         if len(set(name.casefold() for name in normalized.values())) != len(normalized):
             raise ReleaseError("duplicate_deploy_target", "Each active project needs a unique installation target.")
         mode = data.get("reload", "disabled")
@@ -247,10 +248,39 @@ def plan_project(server, project, command, entries, ref=None):
     return store, plan, old, desired
 
 
+def target_project(registry, slug):
+    if slug in registry.entries:
+        return registry.resolve(slug)
+    from project_local import deployment_project
+
+    return deployment_project(registry, slug)
+
+
+def registered_development(registry):
+    from project_local import MANIFEST, beta_root, local_project, manifest
+
+    root = beta_root(registry)
+    if not root.is_dir():
+        return ()
+    projects = []
+    for child in sorted(root.iterdir()):
+        if (child.name.startswith(".") or child.is_symlink() or not child.is_dir()
+                or not (child / MANIFEST).is_file()):
+            continue
+        descriptor = manifest(child)
+        slug = descriptor["slug"]
+        if descriptor["registered"] and slug not in registry.entries:
+            project = local_project(registry, slug)
+            if project.checkout != child:
+                raise ReleaseError("project_identity_changed", "A development descriptor is in the wrong directory.")
+            projects.append(project)
+    return projects
+
+
 def planned_row(registry, server, args, slug, entries):
     base = {"project": slug, "target": str(server.datapacks / server.names.get(slug, slug))}
     try:
-        project = registry.resolve(slug)
+        project = target_project(registry, slug)
         store, plan, _, _ = plan_project(server, project, args.deploy_command, entries, args.ref)
         no_diff = (args.deploy_command == "update" and
                    not any(plan["files"][name] for name in ("added", "removed", "changed")))
@@ -264,7 +294,7 @@ def planned_row(registry, server, args, slug, entries):
 def status_rows(registry, server, slugs, entries):
     rows = []
     for slug in slugs:
-        project = registry.resolve(slug)
+        project = target_project(registry, slug)
         base = {"project": slug, "target": str(server.datapacks / server.names[slug])}
         try:
             target = server.target(project)
@@ -351,7 +381,7 @@ def reload_server(server, registry, args):
     elif running is None:
         blockers.append(issue("server_state_unknown", "The configured server could not be confirmed on loopback."))
     stores = []
-    for project in (registry.resolve(slug) for slug in registry.entries):
+    for project in (target_project(registry, slug) for slug in server.names):
         store = Store(server, project, safe(server.datapacks / server.names[project.slug]))
         if read(store.journal, "deployment journal") is not None:
             blockers.append(issue("deploy_recovery_required", "Resolve pending deployments before sending reload."))
@@ -375,7 +405,7 @@ def reload_server(server, registry, args):
         if (current_props != server.props or read(result_file, "reload state") != previous_reload
                 or any(store.state() != state for store, state in stores)):
             raise ReleaseError("reload_scope_changed", "Deployment state or server configuration changed before reload.")
-        for project in (registry.resolve(slug) for slug in registry.entries):
+        for project in (target_project(registry, slug) for slug in server.names):
             store = Store(server, project, safe(server.datapacks / server.names[project.slug]))
             state = store.state()
             if read(store.journal, "deployment journal") is not None or (
@@ -398,13 +428,16 @@ def reload_server(server, registry, args):
 
 
 def execute(registry, args):
-    server = Server.load(registry)
     command = args.deploy_command
     if command == "reload":
-        return reload_server(server, registry, args)
+        beta_folder = registry.portal.parent.parent / "Beta Projects"
+        projects = registered_development(registry) if beta_folder.exists() else ()
+        return reload_server(Server.load(registry, projects), registry, args)
     if args.all == bool(args.project):
-        raise ReleaseError("usage", "Select one project or --all.")
-    slugs = sorted(registry.entries) if args.all else [registry.resolve(args.project).slug]
+        raise ReleaseError("usage", "Select a project or --all.")
+    slugs = sorted(registry.entries) if args.all else [target_project(registry, args.project).slug]
+    projects = [target_project(registry, slug) for slug in slugs if slug not in registry.entries]
+    server = Server.load(registry, projects)
     entries = inventory(server)
     if command == "status":
         associated = {n.casefold() for n in server.names.values()}
@@ -427,7 +460,7 @@ def execute(registry, args):
                 if row["status"] != "preview":
                     continue
                 try:
-                    project = registry.resolve(row["project"])
+                    project = target_project(registry, row["project"])
                     store, plan, current, desired = plan_project(server, project, command, inventory(server), args.ref)
                     if any(row.get(k) != v for k, v in plan.items()):
                         raise ReleaseError("deploy_scope_changed", "This project changed before deployment.")
