@@ -433,9 +433,13 @@ def execute(registry, args):
         beta_folder = registry.portal.parent.parent / "Beta Projects"
         projects = registered_development(registry) if beta_folder.exists() else ()
         return reload_server(Server.load(registry, projects), registry, args)
-    if args.all == bool(args.project):
-        raise ReleaseError("usage", "Select a project or --all.")
-    slugs = sorted(registry.entries) if args.all else [target_project(registry, args.project).slug]
+    explicit = getattr(args, "select", [])
+    if sum(map(bool, (args.all, args.project, explicit))) != 1:
+        raise ReleaseError("usage", "Select a project, an explicit list, or --all.")
+    requested = explicit or [args.project]
+    slugs = sorted(registry.entries) if args.all else sorted({target_project(registry, s).slug for s in requested})
+    if explicit and args.ref:
+        raise ReleaseError("usage", "A Git ref requires a single project.")
     projects = [target_project(registry, slug) for slug in slugs if slug not in registry.entries]
     server = Server.load(registry, projects)
     entries = inventory(server)

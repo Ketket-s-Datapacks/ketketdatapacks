@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Development Center · Ketket's Datapacks</title>
   <link rel="stylesheet" href="/studio.css">
   <script src="/studio.js" defer></script>
+  <script src="/managers.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -39,8 +40,8 @@
       <h2>Review operation</h2>
       <p class="muted" id="review-info"></p>
       <pre id="review-scope"></pre>
-      <label for="review-code">Confirmation code from the Studio terminal</label>
-      <input id="review-code" autocomplete="off" pattern="[a-f0-9]{12}" required>
+      <label id="review-label" for="review-code" hidden></label>
+      <input id="review-code" autocomplete="off" maxlength="32" hidden>
       <div class="actions">
         <button type="button" id="review-cancel">Cancel</button>
         <button type="submit" class="primary">Confirm reviewed scope</button>

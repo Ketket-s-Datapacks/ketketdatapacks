@@ -39,7 +39,11 @@ def git_commands(sub):
         selected.add_argument("project", nargs="?", help="Active project slug or portal.")
         selected.add_argument("--all", action="store_true", help="Include the portal and all active projects.")
     status.add_argument("--local", action="store_true", help="Read only cached local state.")
-    sync.add_argument("--dry-run", action="store_true")
+    sync_mode = sync.add_mutually_exclusive_group()
+    sync_mode.add_argument("--dry-run", action="store_true")
+    sync_mode.add_argument("--apply", action="store_true")
+    sync.add_argument("--authorize")
+    sync.add_argument("--select", action="append", default=[])
     sync.add_argument("--fetch-only", action="store_true")
     commit = commands.add_parser("commit", help="Commit an explicit set of files.")
     push = commands.add_parser("push", help="Push a reviewed branch without tags.")
@@ -84,6 +88,8 @@ def deploy_commands(sub):
             action.add_argument("--all", action="store_true")
         elif name != "reload":
             action.add_argument("project")
+        if name == "update":
+            action.add_argument("--select", action="append", default=[])
         if name in ("install", "update"):
             action.add_argument("--ref", help="Deploy runtime from this local Git ref instead of the working tree.")
         if name != "status":
@@ -104,9 +110,12 @@ def project_commands(sub):
     create.add_argument("--tag", action="append", dest="tags")
     create.add_argument("--mod", action=argparse.BooleanOptionalAction, default=None)
     create.add_argument("--dry-run", action="store_true")
+    create.add_argument("--expected-scope", help=argparse.SUPPRESS)
     for name in ("validate", "register", "activate", "remote", "protect"):
         action = commands.add_parser(name)
         action.add_argument("project")
+        if name == "register":
+            action.add_argument("--expected-scope", help=argparse.SUPPRESS)
         if name in ("activate", "remote", "protect"):
             mode = action.add_mutually_exclusive_group()
             mode.add_argument("--dry-run", action="store_true")
@@ -134,6 +143,16 @@ def parser() -> Parser:
     release.add_argument("--type", choices=("datapack", "mod", "all"), default="all")
     release.add_argument("--loader", choices=("fabric", "forge", "neoforge", "quilt"), action="append")
     release.add_argument("--dry-run", action="store_true")
+    release.add_argument("--expected-head", help=argparse.SUPPRESS)
+    tag = sub.add_parser("release-tag", help="Preview and explicitly authorize a product tag for a verified run.")
+    tag.add_argument("run_id")
+    tag.add_argument("--push", action="store_true")
+    tag_mode = tag.add_mutually_exclusive_group()
+    tag_mode.add_argument("--dry-run", action="store_true")
+    tag_mode.add_argument("--apply", action="store_true")
+    tag.add_argument("--authorize")
+    connections = sub.add_parser("connections", help="Inspect or explicitly check configured service connections.")
+    connections.add_argument("service", choices=("github", "modrinth", "curseforge", "discord"), nargs="?")
     clean = sub.add_parser("clean", help="Preview cleanup or remove only verified public copies.")
     clean.add_argument("run_id")
     clean.add_argument("--apply", action="store_true", help="Explicitly remove allowed temporary ZIP/JAR files.")
@@ -327,7 +346,15 @@ def dispatch(args) -> dict:
             from project_remote import execute
 
             return execute(registry, args)
-        return register(registry, args.project) if operation == "register" else inspect(registry, args.project)
+        return register(registry, args.project, getattr(args, "expected_scope", None)) if operation == "register" else inspect(registry, args.project)
+    if args.command == "connections":
+        from studio.connections import connections
+
+        return connections(registry, args.service)
+    if args.command == "release-tag":
+        from release_tag import product_tag
+
+        return product_tag(runs, registry, args)
     if args.command == "release":
         from release_flow import release
 

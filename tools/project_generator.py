@@ -234,10 +234,14 @@ def create(registry, args):
     target = beta_path(registry, data["slug"])
     check_collision(registry, data)
     files = files_for(registry, data)
+    generated_hashes = hashes(files)
+    expected = getattr(args, "expected_scope", None)
+    if expected and expected != token(generated_hashes):
+        raise ReleaseError("approval_scope_changed", "The generated template content changed after preview.")
     if args.dry_run:
         return {"project": data["slug"], "name": data["name"], "namespace": data["namespace"],
                 "repository": f"{data['organization']}/{data['repository']}", "path": str(target), "status": data["status"],
-                "files": sorted(files), "git": {"initialized": False, "branch": "main", "commit": None},
+                "files": sorted(files), "file_hashes": generated_hashes, "git": {"initialized": False, "branch": "main", "commit": None},
                 "registry_status": "unregistered", "deploy_eligible": False, "release_build_eligible": False,
                 "mod_requested": data["mod"], "mod_publish_eligible": False,
                 "proposed_mod_ids": suggested_mod_ids(data["slug"]) if data["mod"] else None,
@@ -283,15 +287,18 @@ def inspect(registry, slug):
         raise ReleaseError("project_identity_changed", "The local project descriptor differs from the selected project.")
     fingerprint = verified_project(project, generated=data is not None)
     return describe(project, active=active, registered=active or data["registered"], data=data) | {
-        "validation": "static_verified", "runtime_fingerprint": fingerprint, "blockers": []}
+        "validation": "static_verified", "runtime_fingerprint": fingerprint,
+        "descriptor_fingerprint": token(data) if data else None, "blockers": []}
 
 
-def register(registry, slug):
+def register(registry, slug, expected=None):
     with workspace_lock(registry):
         fresh = Registry(registry.portal)
         project = local_project(fresh, slug, registered=False)
-        verified_project(project, generated=True)
+        fingerprint = verified_project(project, generated=True)
         data = manifest(project.checkout)
+        if expected and expected != token([fingerprint, token(data)]):
+            raise ReleaseError("approval_scope_changed", "The registration content changed after preview.")
         check_collision(fresh, data, exempt=project.checkout)
         if not data["registered"]:
             record(project.checkout / MANIFEST, data | {"registered": True})

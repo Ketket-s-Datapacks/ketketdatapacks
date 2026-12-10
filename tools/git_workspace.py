@@ -172,8 +172,10 @@ def local_status(repo, remote_heads=None):
             "upstream_branch": upstream, **repo.relation(local, remote), **repo.changes()}
 
 
-def synchronize(repo, args):
+def synchronize(repo, args, expected=None):
     before = local_status(repo, repo.remote_heads())
+    if expected and any(before[k] != expected[k] for k in before):
+        raise ReleaseError("sync_scope_changed", "The Git branch, target or working state changed after approval.")
     upstream = before["upstream_branch"]
     if not upstream or not before["remote_commit"]:
         return before | {"status": "blocked", "blockers": [issue("upstream_missing", "Select a branch tracking an existing origin branch.")]}
@@ -183,6 +185,8 @@ def synchronize(repo, args):
                   "--no-recurse-submodules", "origin",
                   f"refs/heads/{upstream}:refs/remotes/origin/{upstream}", network=True)
         before = local_status(repo) | {"remote_evidence": "fetched"}
+        if expected and before["remote_commit"] != expected["remote_commit"]:
+            raise ReleaseError("sync_scope_changed", "The fetched branch advanced. Review a new sync scope.")
         if before["upstream_branch"] != upstream:
             raise ReleaseError("checkout_changed", "The current upstream changed during fetch.")
     if args.fetch_only:

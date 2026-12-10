@@ -1,4 +1,4 @@
-﻿"""Studio tests use loopback sockets, isolated fixtures and a fake Manager runner."""
+"""Studio tests use loopback sockets, isolated fixtures and a fake Manager runner."""
 import http.client
 import json
 import os
@@ -121,9 +121,9 @@ class StudioTests(unittest.TestCase):
         result = self.job("/api/jobs", {"operation": "deploy.update", "parameters": {"all": True}})
         self.assertEqual(result["state"], "awaiting_approval")
         self.assertNotIn("authorization", result["output"]["result"])
-        code = self.terminal[-1].rsplit(" ", 1)[-1]
-        self.assertNotIn(code, json.dumps(result))
-        return {"review": result["output"]["review"], "code": code}
+        self.assertEqual(result["output"]["confirmation_phrase"], "")
+        self.assertEqual(self.terminal, [])
+        return {"review": result["output"]["review"], "code": ""}
 
     def test_loopback_start_and_occupied_port(self):
         self.assertEqual(self.studio.server_address[0], "127.0.0.1")
@@ -164,9 +164,9 @@ class StudioTests(unittest.TestCase):
 
     def test_selective_parameter_mapping_and_invalid_operations(self):
         registry = Registry(self.portal)
-        self.assertEqual(operation(registry, "deploy.update", {"all": True}), (("deploy", "update", "--all"), True))
+        self.assertEqual(operation(registry, "deploy.update", {"all": True}).preview, ("deploy", "update", "--all", "--dry-run"))
         for name, params in (("shell", {}), ("git.refresh", {"args": "git status"}), ("git.push", {}),
-                             ("deploy.adopt", {"project": "example"}), ("release.publish", {}),
+                             ("deploy.adopt", {"project": "../example"}), ("release.publish", {}),
                              ("deploy.update", {"all": 1}), ("project.validate", {"project": "../example"}),
                              ("deploy.update", {"project": "--all"}), ("release.status", {"run_id": "../../secrets"}),
                              ("project.validate", {"project": "example", "path": "/tmp"})):
@@ -181,11 +181,10 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(self.http("POST", "/api/jobs", {"operation": "shell", "parameters": {}})[0], 400)
         self.assertFalse(self.cli.calls)
 
-    def test_approval_requires_terminal_and_session(self):
+    def test_approval_requires_session_and_expected_confirmation(self):
         approval = self.preview()
         self.assertEqual(self.http("POST", "/api/confirm", approval, **{"X-Studio-CSRF": "wrong"})[0], 403)
-        self.assertEqual(self.http("POST", "/api/confirm", approval | {"code": "000000000000"})[0], 403)
-        self.assertEqual(self.http("POST", "/api/confirm", approval)[0], 409)
+        self.assertEqual(self.http("POST", "/api/confirm", approval | {"code": "WRONG"})[0], 403)
         self.assertFalse(any("--apply" in call for call in self.cli.calls))
 
     def test_approval_mutation_matches_only_reviewed_batch(self):
