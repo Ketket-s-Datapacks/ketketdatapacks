@@ -77,7 +77,13 @@ class Cli:
         return data | {"exit_code": result.returncode}
 
     def public(self, data):
-        return scrub(data, self.hidden)
+        from publish_platforms import local_credentials
+
+        try:
+            local = tuple(local_credentials(self.portal).values())
+        except ReleaseError:
+            local = ()
+        return scrub(data, self.hidden + local)
 
 
 def failure(code, message, *, status=1):

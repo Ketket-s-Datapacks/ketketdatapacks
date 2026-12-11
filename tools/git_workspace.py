@@ -222,6 +222,11 @@ def allowed_path(value):
 
 def check_content(data):
     known = [os.environ.get(key, "").encode("utf-8") for key in SENSITIVE_ENV]
+    portal = Path(__file__).resolve().parents[1]
+    if (portal / ".local/platform-credentials.dpapi").exists():
+        from publish_platforms import local_credentials
+
+        known.extend(value.encode("utf-8") for value in local_credentials(portal).values())
     if SECRET.search(data) or any(len(value) >= 16 and value in data for value in known):
         raise ReleaseError("possible_secret", "The selection matches a credential pattern. Inspect it locally.")
     if data.startswith((b"PK\x03\x04", b"7z\xbc\xaf", b"Rar!")):

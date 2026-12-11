@@ -66,6 +66,16 @@ class Http:
                                 uncertain=method != "GET") from None
 
 
+def local_credentials(portal=None):
+    root = portal if portal is not None else Path(__file__).resolve().parents[1]
+    path = root / ".local" / "platform-credentials.dpapi"
+    if not path.exists() and not path.is_symlink():
+        return {}
+    from platform_credentials import read_store
+
+    return read_store(path)
+
+
 def environment_credentials(gh_cli=True):
     gh = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not gh and gh_cli:
@@ -80,7 +90,9 @@ def environment_credentials(gh_cli=True):
         "cf_core": os.environ.get("CURSEFORGE_API_KEY"),
         "cf_author": os.environ.get("CURSEFORGE_UPLOAD_TOKEN") or os.environ.get("CFC_PAT"),
     }
-    return {name: value for name, value in values.items() if value and value.strip() and "\r" not in value and "\n" not in value}
+    supplied = {name: value for name, value in values.items()
+                if value and value.strip() and "\r" not in value and "\n" not in value}
+    return local_credentials() | supplied
 
 
 def multipart(fields):
